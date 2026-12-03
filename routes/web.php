@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\InteractionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TicketController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +45,14 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
 
     Route::resource('tickets', TicketController::class);
     Route::patch('tickets/{ticket}/quick', [TicketController::class, 'quickUpdate'])->name('tickets.quick-update');
+
+    // Reports: {type} is limited to customers|tickets; ReportRequest checks the export-* gates.
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::prefix('reports/{type}')->whereIn('type', ['customers', 'tickets'])->name('reports.')->group(function () {
+        Route::get('/', [ReportController::class, 'show'])->name('show');
+        Route::get('csv', [ReportController::class, 'csv'])->name('csv');
+        Route::get('pdf', [ReportController::class, 'pdf'])->name('pdf');
+    });
 
     // Admin area: the 'can' middleware asks UserPolicy@viewAny before any of these run.
     Route::prefix('admin')->name('admin.')->middleware('can:viewAny,'.User::class)->group(function () {

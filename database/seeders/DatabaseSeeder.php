@@ -64,6 +64,10 @@ class DatabaseSeeder extends Seeder
             'status' => $statuses[array_rand($statuses)],
             'assigned_to' => fn () => random_int(1, 5) === 1 ? null : $assignable->random(),
             'created_by' => $staff->random(),
+            // Resolved/closed tickets took between 3 hours and 5 days (capped at now).
+            'resolved_at' => fn (array $t) => TicketStatus::from($t['status'] instanceof TicketStatus ? $t['status']->value : $t['status'])->isActive()
+                ? null
+                : $t['created_at']->copy()->addHours(random_int(3, 120))->min(now()),
         ]);
     }
 }

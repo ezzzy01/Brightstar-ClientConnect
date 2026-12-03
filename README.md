@@ -52,7 +52,17 @@ An unverified address can't be approved. Staff can report tickets, but new ticke
 | Change ticket status, priority, assignee | ✓ | ✓ | ✗ |
 | Be assigned a ticket | ✓ | ✓ | ✗ |
 | Delete customers or tickets | ✓ | ✗ | ✗ |
+| Ticket reports (CSV / PDF) | ✓ | ✓ | ✗ |
+| Customer reports (CSV / PDF, includes ID numbers) | ✓ | ✗ | ✗ |
 | Approve users, change roles, revoke access | ✓ (not their own account) | ✗ | ✗ |
  Forgot-password and approval emails land in Mailpit at http://localhost:8025.
+
+## Reports
+
+**Reports** in the top bar: pick Tickets or Customers, filter (date range, status, priority, assignee,
+search, customers with active tickets / never contacted), check the summary and preview, then
+**Download CSV** (all rows, UTF-8 for Excel) or **Download PDF** (A4 landscape, first 500 rows).
+Built with [Laravel Excel](https://laravel-excel.com) and [dompdf](https://github.com/barryvdh/laravel-dompdf).
+CSV cells that start with `=`, `+`, `-` or `@` get a leading `'` so Excel never runs them as formulas.
 
 Stop everything with `docker compose down` (add `-v` to also delete the database).
