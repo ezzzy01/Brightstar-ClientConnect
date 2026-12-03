@@ -37,7 +37,11 @@ class DatabaseSeeder extends Seeder
 
         // 60 sample customers, each "added by" one of the staff accounts.
         $staff = User::approved()->pluck('id');
-        $customers = Customer::factory(60)->create(fn () => ['created_by' => $staff->random()]);
+        // Added over the last 6 months, so "new this month" and date filters look realistic.
+        $customers = Customer::factory(60)->create(fn () => [
+            'created_by' => $staff->random(),
+            'created_at' => now()->subDays(random_int(0, 180))->setTime(random_int(9, 18), random_int(0, 59)),
+        ]);
 
         // Each customer: 0-5 past interactions, and 1 in 4 customers also has a recent
         // one asking for a follow-up (some overdue, some next week, a few already done).

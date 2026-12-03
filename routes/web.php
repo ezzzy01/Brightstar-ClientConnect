@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InteractionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
@@ -27,9 +28,8 @@ Route::middleware('auth')->group(function () {
 
 // Everything else needs: logged in (auth) + email verified + approved by an admin.
 Route::middleware(['auth', 'verified', 'approved'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/charts', [DashboardController::class, 'charts'])->name('dashboard.charts');
 
     // 7 routes: index, create, store, show, edit, update, destroy
     Route::resource('customers', CustomerController::class);

@@ -57,6 +57,14 @@ An unverified address can't be approved. Staff can report tickets, but new ticke
 | Approve users, change roles, revoke access | ✓ (not their own account) | ✗ | ✗ |
  Forgot-password and approval emails land in Mailpit at http://localhost:8025.
 
+## Dashboard
+
+Four headline numbers (customers, active tickets, follow-ups due, interactions this week), two
+Chart.js charts (interactions per week by type, active tickets by priority; each with a table view),
+and three lists that follow your role: your own follow-ups due, your ticket queue if you're on the
+support team, and the latest interactions. The charts load after the page with `fetch()` from
+`/dashboard/charts` (JSON).
+
 ## Reports
 
 **Reports** in the top bar: pick Tickets or Customers, filter (date range, status, priority, assignee,
