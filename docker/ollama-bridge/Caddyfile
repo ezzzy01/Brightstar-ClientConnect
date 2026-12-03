@@ -1,0 +1,14 @@
+# Optional bridge for Linux, where Ollama listens on 127.0.0.1 only and containers can't reach it.
+# Listens ONLY on Docker's own address (172.17.0.1), so other computers on the network can't use it,
+# and passes requests to Ollama. Not needed on Docker Desktop (Windows/macOS).
+{
+	admin off
+	auto_https off
+}
+
+http://:11434 {
+	bind 172.17.0.1
+	reverse_proxy 127.0.0.1:11434 {
+		header_up Host 127.0.0.1:11434
+	}
+}

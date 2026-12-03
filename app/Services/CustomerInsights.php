@@ -44,17 +44,18 @@ class CustomerInsights
     {
         $customer->load(['interactions' => fn ($q) => $q->limit(20), 'tickets' => fn ($q) => $q->limit(10)]);
 
-        // Same history -> same answer: cache until a new interaction or ticket change.
-        $key = sprintf('ai-summary:%d:%s:%s', $customer->id,
-            $customer->interactions->max('updated_at')?->timestamp ?? 0,
-            $customer->tickets->max('updated_at')?->timestamp ?? 0);
+        // Fingerprint = hash of exactly what the model would read (+ model name). Any edit or
+        // deletion changes it. One cache entry per customer, overwritten on change, so text
+        // from a deleted note doesn't stay in the cache.
+        $history = $this->history($customer);
+        $fingerprint = hash('sha256', config('services.ollama.model')."\n".$history);
 
-        $cached = Cache::get($key);
-        if ($cached) {
-            return $cached + ['cached' => true];
+        $cached = Cache::get(self::cacheKey($customer->id));
+        if (is_array($cached) && ($cached['fingerprint'] ?? null) === $fingerprint) {
+            return $cached['result'] + ['cached' => true];
         }
 
-        $answer = $this->ai->json(self::SYSTEM, $this->history($customer), self::SCHEMA);
+        $answer = $this->ai->json(self::SYSTEM, $history, self::SCHEMA);
 
         $result = [
             'summary' => trim((string) ($answer['summary'] ?? '')),
@@ -66,9 +67,20 @@ class CustomerInsights
             throw new AiUnavailable('The AI answer was empty.');
         }
 
-        Cache::put($key, $result, now()->addHours(12));
+        Cache::put(self::cacheKey($customer->id), ['fingerprint' => $fingerprint, 'result' => $result], now()->addHours(12));
 
         return $result + ['cached' => false];
+    }
+
+    public static function cacheKey(int $customerId): string
+    {
+        return "ai-summary:{$customerId}";
+    }
+
+    /** Called when a customer is deleted (Customer::booted). */
+    public static function forget(int $customerId): void
+    {
+        Cache::forget(self::cacheKey($customerId));
     }
 
     /**

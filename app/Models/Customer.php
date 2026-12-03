@@ -35,6 +35,12 @@ class Customer extends Model
         return $this->hasMany(Interaction::class)->latest('occurred_at');
     }
 
+    protected static function booted(): void
+    {
+        // Don't keep an AI summary of a customer who no longer exists.
+        static::deleted(fn (Customer $customer) => \App\Services\CustomerInsights::forget($customer->id));
+    }
+
     /** A customer's helpdesk tickets, newest first. */
     public function tickets(): HasMany
     {

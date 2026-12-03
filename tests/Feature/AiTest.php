@@ -79,6 +79,37 @@ class AiTest extends TestCase
         Http::assertSentCount(2);
     }
 
+    public function test_deleting_an_older_note_or_editing_staff_notes_refreshes_the_summary(): void
+    {
+        $customer = Customer::factory()->create(['notes' => 'VIP']);
+        $old = Interaction::factory()->for($customer)->create(['occurred_at' => now()->subDays(30), 'notes' => 'Private detail typed by mistake']);
+        Interaction::factory()->for($customer)->create(['occurred_at' => now()]);
+        $this->fakeOllama(['summary' => 'S', 'next_step' => 'N', 'sentiment' => 'neutral']);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->postJson(route('ai.customer-summary', $customer))->assertJson(['cached' => false]);
+
+        $old->delete(); // not the newest one
+        $this->actingAs($user)->postJson(route('ai.customer-summary', $customer))->assertJson(['cached' => false]);
+        Http::assertSent(fn (Request $r) => ! str_contains($r['messages'][1]['content'], 'Private detail'));
+
+        $customer->update(['notes' => 'Prefers email']);
+        $this->actingAs($user)->postJson(route('ai.customer-summary', $customer))->assertJson(['cached' => false]);
+        Http::assertSentCount(3);
+    }
+
+    public function test_deleting_a_customer_removes_their_cached_summary(): void
+    {
+        $customer = Customer::factory()->create();
+        $this->fakeOllama(['summary' => 'S', 'next_step' => 'N', 'sentiment' => 'neutral']);
+        $this->actingAs(User::factory()->create())->postJson(route('ai.customer-summary', $customer));
+        $this->assertNotNull(\Illuminate\Support\Facades\Cache::get(CustomerInsights::cacheKey($customer->id)));
+
+        $customer->delete();
+
+        $this->assertNull(\Illuminate\Support\Facades\Cache::get(CustomerInsights::cacheKey($customer->id)));
+    }
+
     public function test_priority_suggestion(): void
     {
         $this->fakeOllama(['priority' => 'high', 'reason' => 'Laptop is dead and under warranty.']);

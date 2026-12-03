@@ -1,5 +1,6 @@
 # Four containers: the Laravel app, the MySQL database, Node (Vite + Tailwind)
 # and Mailpit (a fake mail inbox for password-reset emails).
+# Optional fifth, for the AI features on Linux: ollama-bridge (see the profile below).
 # Start:  docker compose up -d      Stop:  docker compose down
 services:
   app:
@@ -12,6 +13,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy # wait until MySQL accepts connections
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # lets the app reach Ollama running on this computer
 
   mysql:
     image: mysql:8.4
@@ -46,6 +49,16 @@ services:
     container_name: clientconnect-mailpit
     ports:
       - "127.0.0.1:8025:8025"      # inbox web page: http://localhost:8025 (Laravel sends to port 1025 inside Docker)
+
+  # Only started with the "ollama-bridge" profile (COMPOSE_PROFILES=ollama-bridge in .env).
+  ollama-bridge:
+    image: caddy:2
+    container_name: clientconnect-ollama-bridge
+    profiles: ["ollama-bridge"]
+    network_mode: host               # needs the host network to reach Ollama on 127.0.0.1
+    volumes:
+      - ./docker/ollama-bridge/Caddyfile:/etc/caddy/Caddyfile:ro
+    restart: unless-stopped
 
 volumes:
   mysql-data:
