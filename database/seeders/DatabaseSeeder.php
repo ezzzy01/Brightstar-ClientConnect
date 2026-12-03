@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\Role;
 use App\Models\Customer;
+use App\Models\Interaction;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -30,6 +31,23 @@ class DatabaseSeeder extends Seeder
 
         // 60 sample customers, each "added by" one of the staff accounts.
         $staff = User::pluck('id');
-        Customer::factory(60)->create(fn () => ['created_by' => $staff->random()]);
+        $customers = Customer::factory(60)->create(fn () => ['created_by' => $staff->random()]);
+
+        // Each customer: 0-5 past interactions, and 1 in 4 customers also has a recent
+        // one asking for a follow-up (some overdue, some next week, a few already done).
+        foreach ($customers as $customer) {
+            Interaction::factory(random_int(0, 5))->create([
+                'customer_id' => $customer->id,
+                'user_id' => fn () => $staff->random(),
+            ]);
+
+            if (random_int(1, 4) === 1) {
+                Interaction::factory()->withRealisticFollowUp()->create([
+                    'customer_id' => $customer->id,
+                    'user_id' => $staff->random(),
+                    'follow_up_done_at' => random_int(1, 4) === 1 ? now()->subDay() : null,
+                ]);
+            }
+        }
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\InteractionController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,15 @@ Route::get('/dashboard', function () {
 Route::middleware('auth')->group(function () {
     // 7 routes: index, create, store, show, edit, update, destroy
     Route::resource('customers', CustomerController::class);
+
+    // Interactions are created on a customer's page (nested URL), but edited by
+    // their own id ("shallow"): /customers/5/interactions  vs  /interactions/42/edit
+    Route::get('interactions', [InteractionController::class, 'index'])->name('interactions.index');
+    Route::resource('customers.interactions', InteractionController::class)
+        ->only(['store', 'edit', 'update', 'destroy'])
+        ->shallow();
+    Route::patch('interactions/{interaction}/follow-up', [InteractionController::class, 'completeFollowUp'])
+        ->name('interactions.follow-up');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

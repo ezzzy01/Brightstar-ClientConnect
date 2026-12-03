@@ -11,7 +11,7 @@
                     Edit
                 </a>
                 <form method="POST" action="{{ route('customers.destroy', $customer) }}"
-                      onsubmit="return confirm('Delete {{ addslashes($customer->name) }}? This cannot be undone.');">
+                      onsubmit="return confirm('Delete {{ addslashes($customer->name) }} and all {{ $customer->interactions->count() }} interactions? This cannot be undone.');">
                     @csrf
                     @method('DELETE')
                     <x-danger-button>Delete</x-danger-button>
@@ -21,7 +21,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
                 <dl class="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 text-sm">
                     <div><dt class="text-gray-500">Phone</dt><dd class="mt-1 font-medium">{{ $customer->phone }}</dd></div>
@@ -33,6 +33,36 @@
                     <div class="sm:col-span-2"><dt class="text-gray-500">Address</dt><dd class="mt-1 whitespace-pre-line">{{ $customer->address ?? '—' }}</dd></div>
                     <div class="sm:col-span-2"><dt class="text-gray-500">Notes</dt><dd class="mt-1 whitespace-pre-line">{{ $customer->notes ?? '—' }}</dd></div>
                 </dl>
+            </div>
+
+            {{-- Log a new interaction --}}
+            <form method="POST" action="{{ route('customers.interactions.store', $customer) }}" class="bg-white shadow-sm sm:rounded-lg p-6 space-y-4">
+                @csrf
+                <h3 class="font-semibold text-gray-800">Log an interaction</h3>
+                @include('interactions._form', ['interaction' => new \App\Models\Interaction])
+                <x-primary-button>Save interaction</x-primary-button>
+            </form>
+
+            {{-- Timeline, newest first --}}
+            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+                <h3 class="font-semibold text-gray-800">History <span class="text-gray-500 font-normal">({{ $customer->interactions->count() }})</span></h3>
+                <ol class="mt-4 space-y-5 border-s border-gray-200 ms-2">
+                    @forelse ($customer->interactions as $interaction)
+                        <li class="ms-5 relative">
+                            <span class="absolute -start-[1.65rem] top-1.5 h-2.5 w-2.5 rounded-full bg-indigo-400 ring-4 ring-white"></span>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                                <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $interaction->type->badgeClasses() }}">{{ $interaction->type->label() }}</span>
+                                <time datetime="{{ $interaction->occurred_at->toIso8601String() }}" class="text-gray-600">{{ $interaction->occurred_at->format('j M Y, g:i a') }}</time>
+                                <span class="text-gray-500">by {{ $interaction->user?->name ?? 'former staff' }}</span>
+                                @include('interactions._follow-up')
+                                <a href="{{ route('interactions.edit', $interaction) }}" class="text-xs text-gray-500 hover:underline">Edit</a>
+                            </div>
+                            <p class="mt-1 text-sm text-gray-800 whitespace-pre-line">{{ $interaction->notes }}</p>
+                        </li>
+                    @empty
+                        <li class="ms-5 text-sm text-gray-500">No interactions yet. Log the first one above.</li>
+                    @endforelse
+                </ol>
             </div>
         </div>
     </div>

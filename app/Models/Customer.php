@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Only these columns can be filled from a form. 'created_by' is set by the
 // controller from the logged-in user, never from the request.
@@ -23,6 +24,15 @@ class Customer extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * One customer has many interactions (customers.id <- interactions.customer_id).
+     * $customer->interactions gives them newest first.
+     */
+    public function interactions(): HasMany
+    {
+        return $this->hasMany(Interaction::class)->latest('occurred_at');
     }
 
     /**

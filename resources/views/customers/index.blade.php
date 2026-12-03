@@ -36,7 +36,7 @@
                             <th scope="col" class="px-4 py-3">Phone</th>
                             <th scope="col" class="px-4 py-3">Email</th>
                             <th scope="col" class="px-4 py-3">ID number</th>
-                            <th scope="col" class="px-4 py-3">Added</th>
+                            <th scope="col" class="px-4 py-3">Last contact</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -48,7 +48,9 @@
                                 <td class="px-4 py-3 whitespace-nowrap">{{ $customer->phone }}</td>
                                 <td class="px-4 py-3">{{ $customer->email ?? '—' }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap">{{ $customer->id_number ?? '—' }}</td>
-                                <td class="px-4 py-3 whitespace-nowrap text-gray-500">{{ $customer->created_at->format('j M Y') }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-gray-500">
+                                    {{ $customer->interactions_max_occurred_at ? \Illuminate\Support\Carbon::parse($customer->interactions_max_occurred_at)->diffForHumans() : 'Never' }}
+                                </td>
                             </tr>
                         @empty
                             <tr>

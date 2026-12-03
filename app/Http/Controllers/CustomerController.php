@@ -21,6 +21,8 @@ class CustomerController extends Controller
 
         $customers = Customer::query()
             ->search($request->query('q'))
+            // Adds interactions_max_occurred_at = the latest interaction date (a subquery, one SQL statement).
+            ->withMax('interactions', 'occurred_at')
             ->when($sort === 'newest', fn ($q) => $q->latest(), fn ($q) => $q->orderBy('name'))
             ->paginate(15)
             ->withQueryString(); // keep ?q= and ?sort= on the page links
@@ -52,7 +54,8 @@ class CustomerController extends Controller
     /** GET /customers/{customer}  Laravel finds the row by id (route model binding), or shows 404. */
     public function show(Customer $customer): View
     {
-        $customer->load('creator');
+        // Load the creator and the timeline (with who logged each entry) up front.
+        $customer->load(['creator', 'interactions.user']);
 
         return view('customers.show', ['customer' => $customer]);
     }
