@@ -69,4 +69,12 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     });
 });
 
+// Sign-in page for the Mailpit test inbox on :8025 (see MailpitGateController). 404 without MAILPIT_PASSWORD.
+Route::prefix('_gate')->controller(\App\Http\Controllers\DevTools\MailpitGateController::class)->group(function () {
+    Route::get('check', 'check');
+    Route::get('login', 'showLogin');
+    Route::post('login', 'login')->middleware('throttle:20,1');
+    Route::get('logout', 'logout');
+});
+
 require __DIR__.'/auth.php';

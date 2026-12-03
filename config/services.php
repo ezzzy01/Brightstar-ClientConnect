@@ -36,6 +36,12 @@ return [
     ],
 
     // Local AI on Ollama (Stage 8). See App\Services\LocalAi.
+    // Sign-in page for the Mailpit test inbox (development only, see docker/mailpit-gate).
+    'mailpit' => [
+        'user' => env('MAILPIT_USER', 'admin'),
+        'password' => env('MAILPIT_PASSWORD'),
+    ],
+
     'ollama' => [
         'enabled' => (bool) env('AI_ENABLED', false),
         'url' => env('OLLAMA_URL', 'http://host.docker.internal:11434'),

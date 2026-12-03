@@ -39,7 +39,7 @@ builds the database and adds demo data. Follow it with `docker compose logs -f a
 | `app` | PHP 8.4 running Laravel | http://localhost:8000 |
 | `mysql` | MySQL 8.4 (data kept in a Docker volume) | localhost:3307 |
 | `node` | Vite: builds Tailwind CSS, reloads the page when files change | localhost:5173 |
-| `mailpit` | Catches every email the app sends (password reset, verification, approval). Log in with `MAILPIT_USER` / `MAILPIT_PASSWORD` from `.env` | http://localhost:8025 |
+| `mailpit` | Catches every email the app sends (password reset, verification, approval). Behind `mailpit-gate`, a sign-in page: `MAILPIT_USER` / `MAILPIT_PASSWORD` from `.env`; sign out at `/_gate/logout` | http://localhost:8025 |
 | `ollama-bridge` | Optional, Linux only: lets the app reach a local Ollama ([details](#ai-helpers-local-model-optional)) | 172.17.0.1:11434 |
 
 ### Demo accounts

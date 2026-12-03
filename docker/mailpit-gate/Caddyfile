@@ -1,0 +1,20 @@
+# Sign-in page in front of the Mailpit inbox (http://localhost:8025).
+# /_gate/* (the sign-in page) is served by ClientConnect. Everything else is first checked
+# with ClientConnect (forward_auth): signed in -> Mailpit; not signed in -> redirect to /_gate/login.
+{
+	admin off
+	auto_https off
+}
+
+:8025 {
+	handle /_gate/* {
+		reverse_proxy app:8000
+	}
+
+	handle {
+		forward_auth app:8000 {
+			uri /_gate/check
+		}
+		reverse_proxy mailpit:8025
+	}
+}

@@ -8,6 +8,8 @@ services:
     container_name: clientconnect-app
     volumes:
       - .:/var/www/html            # your code is shared with the container, edits show instantly
+    environment:
+      PHP_CLI_SERVER_WORKERS: 4    # several requests at once (the Mailpit inbox makes many small ones)
     ports:
       - "127.0.0.1:8000:8000"      # http://localhost:8000
     depends_on:
@@ -47,11 +49,22 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     container_name: clientconnect-mailpit
+    # No port of its own: the inbox page is only reachable through mailpit-gate (sign-in page).
+    # Laravel sends emails to mailpit:1025 inside Docker.
+
+  # Sign-in page in front of Mailpit: http://localhost:8025 (login: MAILPIT_USER / MAILPIT_PASSWORD in .env)
+  mailpit-gate:
+    image: caddy:2
+    container_name: clientconnect-mailpit-gate
     environment:
-      # Login for the inbox page (username:password), from .env. Laravel still sends on port 1025 without one.
-      MP_UI_AUTH: "${MAILPIT_USER:-admin}:${MAILPIT_PASSWORD:?Set MAILPIT_PASSWORD in .env}"
+      MAILPIT_PASSWORD: ${MAILPIT_PASSWORD:?Set MAILPIT_PASSWORD in .env}  # refuse to start without a password
+    volumes:
+      - ./docker/mailpit-gate/Caddyfile:/etc/caddy/Caddyfile:ro
     ports:
-      - "127.0.0.1:8025:8025"      # inbox web page: http://localhost:8025 (Laravel sends to port 1025 inside Docker)
+      - "127.0.0.1:8025:8025"
+    depends_on:
+      - app
+      - mailpit
 
   # Only started with the "ollama-bridge" profile (COMPOSE_PROFILES=ollama-bridge in .env).
   ollama-bridge:
