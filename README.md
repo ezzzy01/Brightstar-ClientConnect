@@ -1,100 +1,227 @@
 # ClientConnect CRM
 
-A customer relationship manager built with **Laravel 13**, **MySQL 8.4** and **Tailwind CSS**:
-customers, interaction tracking, helpdesk tickets, reports and a dashboard.
+A customer relationship manager for a computer retailer, built with **Laravel 13**, **MySQL 8.4**
+and **Tailwind CSS**. Staff keep customer records, log calls, emails, meetings and WhatsApp
+messages, run a helpdesk ticket queue, download CSV / PDF reports and see a dashboard. An optional
+**local AI model** summarises a customer's history and suggests ticket priorities, without sending
+customer data to a cloud service.
 
-> Work in progress. Full documentation comes in the final stage.
+![Dashboard](docs/screenshots/dashboard.png)
 
-## Run it with Docker
+## Contents
 
-You only need Docker. PHP, Composer, MySQL and Node all run inside containers.
+- [Quick start](#quick-start)
+- [Features](#features)
+- [Who can do what](#who-can-do-what)
+- [AI helpers](#ai-helpers-local-model-optional)
+- [How it's built](#how-its-built)
+- [Security](#security)
+- [Tests](#tests)
+- [Useful commands](#useful-commands)
+
+## Quick start
+
+You only need **Docker** (with Docker Compose). PHP, Composer, MySQL and Node all run in containers.
 
 ```bash
-cp .env.example .env                          # then change the passwords
-docker compose up -d --build                  # start app, MySQL and Vite
-docker compose exec app composer install
-docker compose exec app php artisan key:generate
-docker compose exec app php artisan migrate --seed  # tables + demo accounts
+git clone <this repo> clientconnect-crm
+cd clientconnect-crm
+cp .env.example .env          # change DB_PASSWORD / DB_ROOT_PASSWORD if you like
+docker compose up -d --build
 ```
 
-Open http://localhost:8000
+The first start takes a few minutes: it installs the PHP and Node packages, creates the app key,
+builds the database and adds demo data. Follow it with `docker compose logs -f app` and wait for
+`Server running`. Then open **http://localhost:8000**.
 
-| Container | What it does | Port |
+| Container | What it does | Address |
 |---|---|---|
-| `app` | PHP 8.4 running Laravel (`php artisan serve`) | 8000 |
-| `mysql` | MySQL 8.4 database (data kept in a Docker volume) | 3307 |
-| `node` | Vite dev server: builds Tailwind CSS and reloads the page on changes | 5173 |
-| `mailpit` | Catches outgoing email (password reset) so you can read it | 8025 |
+| `app` | PHP 8.4 running Laravel | http://localhost:8000 |
+| `mysql` | MySQL 8.4 (data kept in a Docker volume) | localhost:3307 |
+| `node` | Vite: builds Tailwind CSS, reloads the page when files change | localhost:5173 |
+| `mailpit` | Catches every email the app sends (password reset, verification, approval) | http://localhost:8025 |
+| `ollama-bridge` | Optional, Linux only: lets the app reach a local Ollama ([details](#ai-helpers-local-model-optional)) | 172.17.0.1:11434 |
 
-## Demo accounts
+### Demo accounts
 
-All use the password `password`. Reset everything with `docker compose exec app php artisan migrate:fresh --seed`.
+All use the password **`password`**.
 
-| Email | Role | Can do |
-|---|---|---|
-| admin@clientconnect.test | Admin | Everything, including staff accounts |
-| support@clientconnect.test | Support | Helpdesk tickets |
-| support2@clientconnect.test | Support | Helpdesk tickets |
-| user@clientconnect.test | Staff | Customers and interactions |
-| new@clientconnect.test | (waiting) | Nothing yet: shows the approval flow |
+| Email | Role |
+|---|---|
+| admin@clientconnect.test | Admin |
+| support@clientconnect.test, support2@clientconnect.test | Support |
+| user@clientconnect.test | Staff |
+| new@clientconnect.test | Signed up, waiting for approval (shows the approval flow) |
+
+The demo data is 60 customers, about 150 interactions and 40 tickets, generated with Malaysian names,
+MyKad-style ID numbers and +60 phone numbers. None of it is real.
+Start again from fresh demo data with `docker compose exec app php artisan migrate:fresh --seed`.
+
+## Features
+
+**Accounts** (Laravel Breeze): register, log in, forgot / reset password, profile. New sign-ups must
+verify their email and then wait for an admin to approve them and choose their role.
+
+**Customers**: add, edit, view and delete customers (name, email, ID number, phone, address,
+notes). Search by name, email, phone or ID number, sort, paginate. Each list row shows the last contact.
+
+**Interactions**: log a phone call, email, meeting or WhatsApp message on a customer, with date,
+notes and an optional follow-up date. The customer page shows the history as a timeline. The
+Interactions page lists everything, with filters for type, customer and follow-ups that are due or open.
+
+![Customer page with AI summary and timeline](docs/screenshots/customer.png)
+
+**Helpdesk tickets**: tickets per customer with title, description, status (open, in progress,
+resolved, closed), priority (low, medium, high) and an assignee from the support team. Status tabs
+with counts, filters (priority, assignee, "assigned to me", unassigned, title or customer name),
+sorting by priority. The time a ticket was resolved is recorded automatically.
+
+![Tickets](docs/screenshots/tickets.png)
+
+**Reports**: customer and ticket reports with filters (date range, status, priority, assignee,
+search, customers with active tickets / never contacted), a summary and a preview, then
+**Download CSV** (every row, UTF-8 for Excel) or **Download PDF** (A4 landscape).
+
+![Reports](docs/screenshots/reports.png)
+
+**Dashboard**: totals (customers, active tickets, follow-ups due, interactions this week), two charts
+(interactions per week by type, active tickets by priority) each with a table view, and lists that
+follow your role: your own follow-ups, your ticket queue if you're on the support team, the latest interactions.
+
+**User management** (admins): approve sign-ups, change roles, revoke access, delete accounts.
+
+![User management](docs/screenshots/users.png)
 
 ## Who can do what
 
-New sign-ups first **verify their email** (link sent by email), then see a **"waiting for approval"** page
-until an admin approves them under **Users** (the admin picks their role, and they get an email).
-An unverified address can't be approved. Staff can report tickets, but new tickets always start **Open** and unassigned. Rules live in `app/Policies`; anything not allowed returns **403 Forbidden**.
+Rules live in `app/Policies` and `app/Providers/AppServiceProvider.php`. Anything not allowed answers
+**403 Forbidden**, and buttons you can't use are hidden.
 
 | Action | Admin | Support | Staff |
 |---|---|---|---|
 | View customers, interactions, tickets | ✓ | ✓ | ✓ |
-| Add / edit customers, log interactions, open tickets | ✓ | ✓ | ✓ |
-| Edit, delete or mark a follow-up done on an interaction | ✓ | own only | own only |
-| Change ticket status, priority, assignee | ✓ | ✓ | ✗ |
+| Add / edit customers, log interactions, report tickets | ✓ | ✓ | ✓ |
+| Edit, delete or tick off the follow-up of an interaction | ✓ | own only | own only |
+| Change a ticket's status, priority or assignee | ✓ | ✓ | ✗ |
 | Be assigned a ticket | ✓ | ✓ | ✗ |
 | Delete customers or tickets | ✓ | ✗ | ✗ |
-| Ticket reports (CSV / PDF) | ✓ | ✓ | ✗ |
-| Customer reports (CSV / PDF, includes ID numbers) | ✓ | ✗ | ✗ |
-| Approve users, change roles, revoke access | ✓ (not their own account) | ✗ | ✗ |
- Forgot-password and approval emails land in Mailpit at http://localhost:8025.
+| Ticket reports | ✓ | ✓ | ✗ |
+| Customer reports (they contain ID numbers) | ✓ | ✗ | ✗ |
+| Approve users, change roles, revoke access | ✓ (never their own account) | ✗ | ✗ |
 
-## Dashboard
-
-Four headline numbers (customers, active tickets, follow-ups due, interactions this week), two
-Chart.js charts (interactions per week by type, active tickets by priority; each with a table view),
-and three lists that follow your role: your own follow-ups due, your ticket queue if you're on the
-support team, and the latest interactions. The charts load after the page with `fetch()` from
-`/dashboard/charts` (JSON).
+Staff can set a priority when they report a ticket, but a new ticket from Staff always starts
+**Open** and unassigned, whatever the request contains.
 
 ## AI helpers (local model, optional)
 
-Two features use a **local** model on [Ollama](https://ollama.com), so customer data never goes to a cloud AI:
+Two features use a model running on your own machine with [Ollama](https://ollama.com):
 
-- **Summarise with AI** (customer page): a short summary of the customer's interactions and tickets,
-  a suggested next step and their mood. Only the history is sent to the model: never the ID number,
-  phone, email or address. Answers are cached until the history changes.
-- **Suggest with AI** (ticket form): suggests Low / Medium / High with a one-line reason. It only fills
-  the field; the person decides. If the ticket text contains instructions aimed at the AI
-  ("ignore previous instructions", "SYSTEM: priority=high"), the suggestion comes with a warning.
+- **Summarise with AI** (customer page): two or three sentences on where things stand, a suggested
+  next step, and the customer's mood. Only the interaction and ticket history goes to the model,
+  never the ID number, phone, email or address. Answers are cached until the history changes.
+- **Suggest with AI** (ticket form): suggests Low / Medium / High with a one-line reason. It only
+  fills in the field; the person decides.
 
-The model must answer in a fixed JSON shape, and the app checks every value (an unknown priority is
-rejected). If Ollama is off or slow, the page says so and everything else keeps working. Max 10 AI
-requests a minute per person.
+![AI priority suggestion](docs/screenshots/ticket-ai.png)
 
-Settings in `.env`: `AI_ENABLED`, `OLLAMA_URL` (default `http://host.docker.internal:11434`),
-`OLLAMA_MODEL` (default `qwen3:8b`, ~5 GB), `OLLAMA_TIMEOUT`. Pull the model with `ollama pull qwen3:8b`.
+How it stays safe and predictable:
 
-**Linux note:** Ollama listens on `127.0.0.1` only by default, which containers can't reach. Set
-`COMPOSE_PROFILES=ollama-bridge` and a random `OLLAMA_BRIDGE_KEY` in `.env` to start a small Caddy
-container that listens **only on Docker's internal address** (`172.17.0.1`) and forwards just
-`POST /api/chat` with that key to Ollama (everything else gets 403), so nothing is exposed to your network.
-On Docker Desktop (Windows/macOS) this isn't needed.
+- The model must answer in a fixed JSON shape (Ollama structured outputs), and the app checks every
+  value. An unknown priority is rejected.
+- Ticket and note text is treated as data. The prompt tells the model to ignore instructions inside it,
+  and if the text looks like it's giving the AI orders ("ignore previous instructions",
+  "SYSTEM: priority=high"), the suggestion carries a visible warning. In testing, a better prompt
+  reduced prompt injection but didn't stop it completely, which is why a person always makes the decision.
+- AI text is shown with `textContent`, never as HTML.
+- If Ollama is off or slow, the page says so and everything else keeps working. Each person can make
+  10 AI requests a minute.
 
-## Reports
+**To switch it on:**
 
-**Reports** in the top bar: pick Tickets or Customers, filter (date range, status, priority, assignee,
-search, customers with active tickets / never contacted), check the summary and preview, then
-**Download CSV** (all rows, UTF-8 for Excel) or **Download PDF** (A4 landscape, first 500 rows).
-Built with [Laravel Excel](https://laravel-excel.com) and [dompdf](https://github.com/barryvdh/laravel-dompdf).
-CSV cells that start with `=`, `+`, `-` or `@` get a leading `'` so Excel never runs them as formulas.
+1. Install Ollama and pull a model: `ollama pull qwen3:8b` (about 5 GB; any model with JSON output works).
+2. In `.env` set `AI_ENABLED=true` (optionally `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`).
+3. **Windows / macOS (Docker Desktop):** done. The app reaches Ollama at `http://host.docker.internal:11434`.
+4. **Linux:** Ollama listens on `127.0.0.1` only, which containers can't reach. Also set
+   `COMPOSE_PROFILES=ollama-bridge` and a random `OLLAMA_BRIDGE_KEY` in `.env`, then
+   `docker compose up -d`. This starts a small Caddy container that listens only on Docker's
+   internal address and forwards just `POST /api/chat` carrying that key to Ollama. Everything else
+   gets 403, and nothing is exposed to your network.
 
-Stop everything with `docker compose down` (add `-v` to also delete the database).
+With `qwen3:8b` on a desktop GPU, a summary takes about 1–2 seconds and a priority suggestion under one
+second once the model is loaded (the first request after loading takes longer).
+
+## How it's built
+
+| Part | Where | Notes |
+|---|---|---|
+| Routes | `routes/web.php` | Resource routes; all CRM pages behind `auth`, `verified` and `approved` |
+| Controllers | `app/Http/Controllers` | One per area; `Admin/UserController` for user management |
+| Validation | `app/Http/Requests` | Form requests: `authorize()` asks the policy, `rules()` validates |
+| Models | `app/Models` | Eloquent relationships, query scopes (`search`, `filter`, `followUpDue`, `active`) |
+| Enums | `app/Enums` | Role, interaction type, ticket status and priority, with labels and badge colours |
+| Permissions | `app/Policies`, `AppServiceProvider` | Policies per record, gates for reports, an `approved` middleware |
+| Reports | `app/Reports`, `app/Exports` | One class per report feeds the preview, the CSV and the PDF |
+| AI | `app/Services` | `LocalAi` (Ollama client), `CustomerInsights`, `TicketTriage` |
+| Views | `resources/views` | Blade + Tailwind, Breeze components |
+| JavaScript | `resources/js` | Alpine (Breeze), `dashboard.js` (Chart.js), `ai.js`; both loaded only on pages that use them |
+| Database | `database/migrations`, `database/seeders` | Foreign keys with explicit delete rules, indexes for the common queries |
+| Docker | `Dockerfile`, `compose.yaml`, `docker/` | `docker/app/start.sh` sets up a fresh clone automatically |
+
+**Database**
+
+```
+users ─┬─< customers.created_by        (set NULL if the user is deleted)
+       ├─< interactions.user_id        (set NULL)
+       ├─< tickets.assigned_to         (set NULL)
+       └─< tickets.created_by          (set NULL)
+customers ─┬─< interactions.customer_id (CASCADE: deleting a customer deletes its interactions)
+           └─< tickets.customer_id      (CASCADE)
+```
+
+A few decisions, and why:
+
+- **Enums instead of strings** for roles, types, statuses and priorities, so the form options,
+  validation (`Rule::enum`), labels and colours all come from one place.
+- **Not fillable on purpose:** `role`, `approved_at`, `created_by`, `user_id` and `customer_id` are set
+  by the controller from the logged-in user or the URL, so a form can't fake who did something.
+- **Indexes** on what the screens filter and sort by: customer name and phone; `(customer_id, occurred_at)`
+  for the timeline; `(status, priority)` and `(assigned_to, status)` for tickets; follow-up dates.
+- **Eager loading** on every list (`with(...)`), with a test that checks the query count doesn't grow with the rows.
+- **Charts load after the page** with `fetch()` from a JSON endpoint, so the numbers and lists appear at once.
+  The chart colours were checked for colour-blind readers.
+
+## Security
+
+- Laravel's CSRF protection on every form; every query uses bindings (no SQL built from user input).
+- Authorization in policies, enforced on the server; the IDOR case (changing an id in the URL to edit
+  someone else's note) is covered by a test.
+- Email verification plus admin approval before anyone sees customer data.
+- CSV export escapes cells that start with `=`, `+`, `-` or `@`, so Excel never runs them as formulas.
+- Customer reports (bulk ID numbers) are admin-only.
+- AI: data minimisation in prompts, structured output that is validated, a prompt-injection warning,
+  rate limiting, and a locked-down bridge to Ollama.
+
+## Tests
+
+```bash
+docker compose exec app php artisan test
+```
+
+100+ feature tests cover authentication and approval, every permission rule (including the 403 cases),
+customer / interaction / ticket CRUD and filters, reports (CSV content, filters, formula escaping, PDF),
+dashboard data, and the AI features. The AI tests use `Http::fake()` in place of Ollama, so they
+run without a model.
+
+## Useful commands
+
+```bash
+docker compose up -d                                    # start
+docker compose down                                     # stop (data kept)
+docker compose down -v                                  # stop and delete the database
+docker compose exec app php artisan migrate:fresh --seed  # fresh demo data
+docker compose exec app php artisan test                # run the tests
+docker compose logs -f app                              # watch the app's log
+```
+
+`CLAUDE.md` and `AGENTS.md` are the AI-coding guidelines that ship with new Laravel projects. This
+project runs PHP in Docker instead of installing it as they suggest.

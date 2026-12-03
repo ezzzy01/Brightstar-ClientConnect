@@ -19,4 +19,5 @@ RUN adduser -D -u ${UID} app
 USER app
 
 EXPOSE 8000
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# First run: installs packages, creates the app key, migrates and seeds. Then starts the server.
+CMD ["sh", "docker/app/start.sh"]
