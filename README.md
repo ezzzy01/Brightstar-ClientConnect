@@ -272,10 +272,11 @@ A few decisions, and why:
 docker compose exec app php artisan test
 ```
 
-138 feature tests cover authentication and approval, every permission rule (including the 403 cases),
-ID-number masking, customer / interaction / ticket CRUD and filters, reports (CSV content, filters,
-formula escaping, PDF), dashboard data, security headers and the AI features. The AI tests use
-`Http::fake()` in place of Ollama, so they run without a model.
+138 tests (137 feature tests and Laravel's example unit test) cover authentication and approval, every
+permission rule (including the 403 cases), the ID-number rules, customer / interaction / ticket CRUD and
+filters, reports (CSV content, filters, formula escaping, PDF), dashboard data, the search, the page
+layout (links per role, page titles, heading order, no inline JavaScript), the error pages, security
+headers and the AI features. The AI tests use `Http::fake()` in place of Ollama, so they run without a model.
 
 GitHub Actions runs Pint (Laravel's code style) and the whole test suite on every push
 (`.github/workflows/tests.yml`); the badge at the top shows the result.
