@@ -7,6 +7,7 @@ use App\Models\Customer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 class CustomerReport extends Report
 {
@@ -23,7 +24,7 @@ class CustomerReport extends Report
     public function query(): Builder
     {
         return $this->applyDateRange(Customer::query(), 'customers.created_at')
-            ->search($this->filters['q'] ?? null)
+            ->search($this->filters['q'] ?? null, Gate::allows('view-sensitive-data')) // the report is admin-only too
             // Counts and the latest contact come from subqueries in the same SQL statement.
             ->withCount('interactions')
             ->withCount(['tickets as active_tickets_count' => fn ($q) => $q->whereIn('status', TicketStatus::active())])

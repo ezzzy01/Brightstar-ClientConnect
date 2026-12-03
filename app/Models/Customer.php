@@ -72,10 +72,10 @@ class Customer extends Model
 
     /**
      * Local scope: Customer::search('ali')->get()
-     * Matches part of a name, email or phone, and an ID number only in full.
-     * An empty search returns everything.
+     * Matches part of a name, email or phone. With $includeIdNumber (only for users who may see
+     * IC numbers) it also matches an ID number, only in full. An empty search returns everything.
      */
-    public function scopeSearch(Builder $query, ?string $term): Builder
+    public function scopeSearch(Builder $query, ?string $term, bool $includeIdNumber = false): Builder
     {
         $term = trim((string) $term);
 
@@ -83,9 +83,10 @@ class Customer extends Model
             return $query;
         }
 
-        // An IC number matches only in full: a partial search like "921216" would list everyone
-        // born on that day, and repeated searches could rebuild a number digit by digit.
-        // Typed without dashes, "900101145678" also finds "900101-14-5678".
+        // A search is a read. If a full IC number answers "found", anyone who sees only the last 4
+        // digits could confirm a guessed number one search at a time (the first 6 are a birth date).
+        // So only admins search by IC (the caller passes the gate result), and only in full: a part
+        // like "921216" would list everyone born that day. "900101145678" also finds "900101-14-5678".
         $idNumbers = [$term];
         if (preg_match('/^(\d{6})(\d{2})(\d{4})$/', $term, $m)) {
             $idNumbers[] = "{$m[1]}-{$m[2]}-{$m[3]}";
@@ -93,12 +94,15 @@ class Customer extends Model
 
         // Grouped in one where(...) so it becomes: WHERE (name LIKE ? OR email LIKE ? ...)
         // The ? placeholders mean the search text is never pasted into the SQL (no SQL injection).
-        return $query->where(function (Builder $q) use ($term, $idNumbers) {
+        return $query->where(function (Builder $q) use ($term, $idNumbers, $includeIdNumber) {
             $like = '%'.$term.'%';
             $q->where('name', 'like', $like)
                 ->orWhere('email', 'like', $like)
-                ->orWhere('phone', 'like', $like)
-                ->orWhereIn('id_number', $idNumbers);
+                ->orWhere('phone', 'like', $like);
+
+            if ($includeIdNumber) {
+                $q->orWhereIn('id_number', $idNumbers);
+            }
         });
     }
 }

@@ -47,8 +47,10 @@ class CustomerTest extends TestCase
 
         $this->actingAs($user)->get('/customers?q=faizal')->assertSee('Ahmad Faizal')->assertDontSee('Tan Mei Ling');
         $this->actingAs($user)->get('/customers?q=019-9999')->assertSee('Tan Mei Ling')->assertDontSee('Ahmad Faizal');
-        $this->actingAs($user)->get('/customers?q=111111-11-1111')->assertSee('Ahmad Faizal')->assertDontSee('Tan Mei Ling');
-        $this->actingAs($user)->get('/customers?q=111111-11')->assertDontSee('Ahmad Faizal'); // part of an IC finds nobody
+        // ID numbers: only admins search by them, and only in full (SensitiveDataTest covers the rest).
+        $admin = User::factory()->role(Role::Admin)->create();
+        $this->actingAs($admin)->get('/customers?q=111111-11-1111')->assertSee('Ahmad Faizal')->assertDontSee('Tan Mei Ling');
+        $this->actingAs($admin)->get('/customers?q=111111-11')->assertDontSee('Ahmad Faizal'); // part of an IC finds nobody
     }
 
     public function test_user_can_add_a_customer(): void

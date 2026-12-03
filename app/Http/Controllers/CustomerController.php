@@ -20,8 +20,11 @@ class CustomerController extends Controller
     {
         $sort = $request->query('sort') === 'newest' ? 'newest' : 'name';
 
+        // IC numbers are searchable only by users who may see them (see Customer::scopeSearch).
+        $searchIdNumbers = $request->user()->can('view-sensitive-data');
+
         $customers = Customer::query()
-            ->search($request->query('q'))
+            ->search($request->query('q'), $searchIdNumbers)
             // Adds interactions_max_occurred_at = the latest interaction date (a subquery, one SQL statement).
             ->withMax('interactions', 'occurred_at')
             ->when($sort === 'newest', fn ($q) => $q->latest(), fn ($q) => $q->orderBy('name'))
@@ -32,6 +35,7 @@ class CustomerController extends Controller
             'customers' => $customers,
             'search' => $request->query('q', ''),
             'sort' => $sort,
+            'searchIdNumbers' => $searchIdNumbers,
         ]);
     }
 

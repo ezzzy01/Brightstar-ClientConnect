@@ -87,14 +87,20 @@ class SensitiveDataTest extends TestCase
         $this->assertSame('850505-10-1234', $customer->fresh()->id_number);
     }
 
-    public function test_search_finds_an_id_number_only_in_full(): void
+    public function test_only_admins_search_by_id_number_and_only_in_full(): void
     {
         $this->customer();
         $user = User::factory()->create();
 
-        $this->actingAs($user)->get('/customers?q='.urlencode(self::IC))->assertSee('Siti Aminah');
-        $this->actingAs($user)->get('/customers?q=900101145678')->assertSee('Siti Aminah'); // typed without dashes
-        $this->actingAs($user)->get('/customers?q=900101')->assertDontSee('Siti Aminah');   // a birth date alone finds nobody
+        $admin = User::factory()->role(Role::Admin)->create();
+        $this->actingAs($admin)->get('/customers?q='.urlencode(self::IC))->assertSee('Siti Aminah');
+        $this->actingAs($admin)->get('/customers?q=900101145678')->assertSee('Siti Aminah'); // typed without dashes
+        $this->actingAs($admin)->get('/customers?q=900101')->assertDontSee('Siti Aminah');   // a birth date alone finds nobody
+
+        // Anyone who sees only the last 4 can't search by IC at all: a match would confirm a guess.
+        $this->actingAs($user)->get('/customers?q='.urlencode(self::IC))
+            ->assertDontSee('Siti Aminah')
+            ->assertSee('Search name, email or phone');
     }
 
     public function test_the_number_never_appears_in_json(): void

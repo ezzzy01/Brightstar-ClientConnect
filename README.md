@@ -73,7 +73,7 @@ verify their email and then wait for an admin to approve them and choose their r
 ![Sign-in page](docs/screenshots/login.png)
 
 **Customers**: add, edit, view and delete customers (name, email, ID number, phone, address,
-notes). Search by name, email, phone or a full ID number, sort, paginate. Each list row shows the last contact.
+notes). Search by name, email or phone (admins also by a full ID number), sort, paginate. Each list row shows the last contact.
 ID numbers are masked for everyone except admins (`••••••-••-5678`).
 
 **Interactions**: log a phone call, email, meeting or WhatsApp message on a customer, with date,
@@ -113,7 +113,7 @@ Rules live in `app/Policies` and `app/Providers/AppServiceProvider.php`. Anythin
 |---|---|---|---|
 | View customers, interactions, tickets | ✓ | ✓ | ✓ |
 | Add / edit customers, log interactions, report tickets | ✓ | ✓ | ✓ |
-| See a customer's full ID number, or change one once saved | ✓ | last 4 only | last 4 only |
+| See a customer's full ID number, search by it, or change one once saved | ✓ | last 4 only | last 4 only |
 | Edit, delete or tick off the follow-up of an interaction | ✓ | own only | own only |
 | Change a ticket's status, priority or assignee | ✓ | ✓ | ✗ |
 | Be assigned a ticket | ✓ | ✓ | ✗ |
@@ -236,8 +236,8 @@ A few decisions, and why:
 - Customer reports (bulk ID numbers) are admin-only.
 - ID numbers (MyKad numbers contain a date of birth): admins see them in full, Support and Staff see the
   last 4. Only an admin can change a saved one (the server drops the field for anyone else, even from a
-  hand-made request), the search matches an ID number only in full, and the model hides `id_number`
-  from JSON.
+  hand-made request), only admins can search by ID number, and only in full (for anyone who sees just
+  the last 4, a match would confirm a guessed number), and the model hides `id_number` from JSON.
 - Security headers on every response (`app/Http/Middleware/SecurityHeaders.php`): `X-Frame-Options: DENY`,
   `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and a
   `Permissions-Policy` that refuses the camera, microphone and location.

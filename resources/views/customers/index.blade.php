@@ -15,7 +15,7 @@
             {{-- Search: a normal GET form, so the search is in the URL (?q=ali) and can be bookmarked --}}
             <form method="GET" action="{{ route('customers.index') }}" class="flex flex-wrap gap-2">
                 <label for="q" class="sr-only">Search customers</label>
-                <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Search name, email, phone or full ID number"
+                <input id="q" name="q" type="search" value="{{ $search }}" placeholder="{{ $searchIdNumbers ? 'Search name, email, phone or full ID number' : 'Search name, email or phone' }}"
                        class="flex-1 min-w-[16rem] field">
                 <label for="sort" class="sr-only">Sort</label>
                 <select id="sort" name="sort" class="field">
