@@ -238,6 +238,9 @@ A few decisions, and why:
   last 4. Only an admin can change a saved one (the server drops the field for anyone else, even from a
   hand-made request), only admins can search by ID number, and only in full (for anyone who sees just
   the last 4, a match would confirm a guessed number), and the model hides `id_number` from JSON.
+- The customer form can't be used to guess ID numbers either: "Another customer already has this ID
+  number" also confirms a guess, so after 5 of those in an hour a non-admin can't enter ID numbers until
+  the hour is up. Each one is logged (who and how often, never the number).
 - Security headers on every response (`app/Http/Middleware/SecurityHeaders.php`): `X-Frame-Options: DENY`,
   `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and a
   `Permissions-Policy` that refuses the camera, microphone and location.
@@ -252,7 +255,7 @@ A few decisions, and why:
 docker compose exec app php artisan test
 ```
 
-117 feature tests cover authentication and approval, every permission rule (including the 403 cases),
+118 feature tests cover authentication and approval, every permission rule (including the 403 cases),
 ID-number masking, customer / interaction / ticket CRUD and filters, reports (CSV content, filters,
 formula escaping, PDF), dashboard data, security headers and the AI features. The AI tests use
 `Http::fake()` in place of Ollama, so they run without a model.

@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 /**
@@ -101,6 +102,39 @@ class SensitiveDataTest extends TestCase
         $this->actingAs($user)->get('/customers?q='.urlencode(self::IC))
             ->assertDontSee('Siti Aminah')
             ->assertSee('Search name, email or phone');
+    }
+
+    public function test_guessing_numbers_through_the_form_stops_after_five_taken_answers(): void
+    {
+        $this->customer();
+        Log::spy();
+        $staff = User::factory()->create();
+        $form = fn (string $idNumber) => ['name' => 'Walk-in Customer', 'phone' => '012-345 6789', 'id_number' => $idNumber];
+
+        // Up to 5 "already taken" answers an hour: plenty for honest typos.
+        for ($i = 0; $i < 5; $i++) {
+            $this->actingAs($staff)->post('/customers', $form(self::IC))
+                ->assertSessionHasErrors(['id_number' => 'Another customer already has this ID number.']);
+        }
+
+        // Then every ID number is refused, taken or not, so the answer gives nothing away.
+        $this->actingAs($staff)->post('/customers', $form('850505-10-1234'))->assertSessionHasErrors([
+            'id_number' => 'Too many ID numbers you entered already belong to other customers. Save without one, ask an admin, or try again in 60 minutes.',
+        ]);
+        $this->assertDatabaseMissing('customers', ['id_number' => '850505-10-1234']);
+
+        // The customer can still be saved without one, and admins are never limited.
+        $this->actingAs($staff)->post('/customers', $form(''))->assertSessionHasNoErrors();
+        $this->actingAs(User::factory()->role(Role::Admin)->create())->post('/customers', $form('850505-10-1234'))->assertSessionHasNoErrors();
+
+        // Who and how often is logged, never the number.
+        Log::shouldHaveReceived('warning')->times(5)->withArgs(
+            fn (string $message, array $context = []) => ! str_contains($message.json_encode($context), '5678')
+        );
+
+        // An hour later the limit is gone.
+        $this->travel(61)->minutes();
+        $this->actingAs($staff)->post('/customers', $form('770707-07-7777'))->assertSessionHasNoErrors();
     }
 
     public function test_the_number_never_appears_in_json(): void

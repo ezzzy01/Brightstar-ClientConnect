@@ -64,6 +64,8 @@ The `node` container runs Vite with hot reload; `npm run build` must keep workin
 - Only admins change a saved IC number (`CustomerRequest` excludes the field for anyone else), and
   only admins search by IC number, and only in full (`Customer::search($term, $includeIdNumber)`):
   for anyone else a match would confirm a guessed number.
+- "Another customer already has this ID number" confirms a guess too: `CustomerRequest` counts those
+  answers for non-admins and, after 5 in an hour, refuses every ID number from them (logged, without the number).
 - `id_number` is `#[Hidden]`: keep it out of JSON, logs, AI prompts and anything non-admins download.
 - The customer export (every IC number, phone and address) is admin-only (gate `export-customers`).
 - The AI runs locally through Ollama on purpose, so customer data never leaves the server. Don't
