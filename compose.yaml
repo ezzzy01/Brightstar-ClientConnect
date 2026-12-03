@@ -1,4 +1,5 @@
-# Three containers: the Laravel app, the MySQL database and Node (Vite + Tailwind).
+# Four containers: the Laravel app, the MySQL database, Node (Vite + Tailwind)
+# and Mailpit (a fake mail inbox for password-reset emails).
 # Start:  docker compose up -d      Stop:  docker compose down
 services:
   app:
@@ -39,6 +40,12 @@ services:
     command: sh -c "npm install && npm run dev"
     ports:
       - "127.0.0.1:5173:5173"      # Vite dev server (CSS/JS hot reload)
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: clientconnect-mailpit
+    ports:
+      - "127.0.0.1:8025:8025"      # inbox web page: http://localhost:8025 (Laravel sends to port 1025 inside Docker)
 
 volumes:
   mysql-data:

@@ -2,24 +2,29 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Demo accounts, one per role. All use the password "password".
+     * Run with: php artisan migrate:fresh --seed
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $accounts = [
+            ['name' => 'Aina Admin', 'email' => 'admin@clientconnect.test', 'role' => Role::Admin],
+            ['name' => 'Sam Support', 'email' => 'support@clientconnect.test', 'role' => Role::Support],
+            ['name' => 'Umar Staff', 'email' => 'user@clientconnect.test', 'role' => Role::User],
+        ];
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach ($accounts as $account) {
+            User::factory()->role($account['role'])->create([
+                'name' => $account['name'],
+                'email' => $account['email'],
+            ]);
+        }
     }
 }
