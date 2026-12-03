@@ -6,6 +6,10 @@ messages, run a helpdesk ticket queue, download CSV / PDF reports and see a dash
 **local AI model** summarises a customer's history and suggests ticket priorities, without sending
 customer data to a cloud service.
 
+> Built as the technical take-home for **Brightstar**, in Brightstar's colours. The Brightstar name and
+> logo (`public/img/brand/`) belong to Brightstar and are used only for this demo; this is not an
+> official Brightstar product. All customer data is made up.
+
 ![Dashboard](docs/screenshots/dashboard.png)
 
 ## Contents

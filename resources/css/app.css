@@ -1,3 +1,72 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Brightstar theme: design tokens.
+ * Colours are stored once here as "R G B" so Tailwind can add opacity (bg-brand/10).
+ * tailwind.config.js turns each one into a class: bg-page, bg-surface, text-ink, bg-brand, text-star ...
+ * Screens use these names instead of raw colours, so the dark values below restyle everything at once.
+ */
+@layer base {
+    :root {
+        --page: 244 245 247;        /* app background */
+        --surface: 255 255 255;     /* cards, top bar, inputs */
+        --sunken: 238 240 243;      /* table headers, wells */
+        --tint: 232 242 250;        /* hover / selected row */
+        --line: 228 230 234;        /* borders */
+        --line-strong: 207 211 217; /* input borders */
+        --ink: 35 31 32;            /* main text (Brightstar logo black) */
+        --muted: 95 98 104;         /* secondary text */
+        --faint: 138 141 147;       /* hints, placeholders */
+        --brand: 27 117 188;        /* Brightstar blue */
+        --brand-hover: 20 93 150;
+        --brand-soft: 232 242 250;
+        --brand-text: 27 117 188;   /* blue used as text (links) */
+        --on-brand: 255 255 255;    /* text on a blue button */
+        --star: 235 34 39;          /* Brightstar red: the star, highlights */
+        --good: 0 108 16;    --good-soft: 231 246 234;
+        --warn: 138 90 0;    --warn-soft: 255 246 224;
+        --bad: 194 46 47;    --bad-soft: 253 236 236;
+        color-scheme: light;
+    }
+
+    /* Dark values (from Brightstar Insights). Only on pages marked html.theme-auto,
+       and only when the computer is set to dark mode. */
+    @media (prefers-color-scheme: dark) {
+        :root.theme-auto {
+            --page: 11 11 12;
+            --surface: 23 24 26;
+            --sunken: 17 18 20;
+            --tint: 29 31 34;
+            --line: 42 45 49;
+            --line-strong: 58 62 68;
+            --ink: 239 239 239;
+            --muted: 163 168 176;
+            --faint: 124 130 139;
+            --brand: 74 155 224;
+            --brand-hover: 106 174 230;
+            --brand-soft: 16 42 64;
+            --brand-text: 106 174 230;
+            --on-brand: 11 11 12;
+            --star: 255 77 82;
+            --good: 83 197 86;   --good-soft: 19 42 23;
+            --warn: 251 179 21;  --warn-soft: 58 46 16;
+            --bad: 255 138 138;  --bad-soft: 58 26 27;
+            color-scheme: dark;
+        }
+    }
+
+    body { @apply bg-page text-ink; }
+    ::selection { @apply bg-brand/20; }
+}
+
+@layer components {
+    /* The blue/red stripe along the top of every page, like Brightstar Insights. */
+    .brand-stripe {
+        height: 4px;
+        background: linear-gradient(90deg, rgb(var(--brand)) 0 72%, rgb(var(--star)) 72% 100%);
+    }
+    /* Links inside text. */
+    .link { @apply font-medium text-brand-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-sm; }
+}
