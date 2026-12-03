@@ -1,5 +1,5 @@
 {{-- Shared by create and edit. Needs $ticket, $customers, $staff. --}}
-@php($select = 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500')
+@php($select = 'field mt-1 block w-full')
 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
     <div class="sm:col-span-2">
         <x-input-label for="customer_id" value="Customer *" />
@@ -46,8 +46,8 @@
         <x-input-error :messages="$errors->get('priority')" class="mt-2" />
         @if (config('services.ollama.enabled'))
             <div data-ai-priority data-url="{{ route('ai.suggest-priority') }}" class="mt-2">
-                <button type="button" class="text-sm font-medium text-indigo-700 hover:underline disabled:opacity-50">Suggest with AI</button>
-                <p data-ai-note class="mt-1 text-sm text-gray-600" aria-live="polite"></p>
+                <button type="button" class="text-sm font-medium text-brand-text hover:underline disabled:opacity-50">Suggest with AI</button>
+                <p data-ai-note class="mt-1 text-sm text-muted" aria-live="polite"></p>
             </div>
         @endif
     </div>
@@ -64,6 +64,6 @@
         <x-input-error :messages="$errors->get('assigned_to')" class="mt-2" />
     </div>
     @else
-        <p class="sm:col-span-2 text-sm text-gray-600">New tickets start as <strong>Open</strong> and the support team assigns them.</p>
+        <p class="sm:col-span-2 text-sm text-muted">New tickets start as <strong>Open</strong> and the support team assigns them.</p>
     @endcan
 </div>

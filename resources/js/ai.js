@@ -44,7 +44,7 @@ export function initCustomerSummary(root) {
             const mood = out.querySelector('[data-field="sentiment"]');
             mood.textContent = { positive: 'Positive', neutral: 'Neutral', negative: 'Unhappy' }[data.sentiment];
             mood.className = 'rounded-full px-2 py-0.5 text-xs font-medium ' +
-                { positive: 'bg-emerald-50 text-emerald-700', neutral: 'bg-gray-100 text-gray-700', negative: 'bg-red-50 text-red-700' }[data.sentiment];
+                { positive: 'bg-good-soft text-good', neutral: 'bg-sunken text-muted', negative: 'bg-bad-soft text-bad' }[data.sentiment];
             out.hidden = false;
             busy(button, false, 'Refresh summary');
         } catch (e) {
@@ -76,7 +76,7 @@ export function initPrioritySuggestion(root) {
             note.textContent = `AI suggests ${data.label}: ${data.reason} You can change it.`;
             if (data.warning) {
                 const warn = document.createElement('strong');
-                warn.className = 'mt-1 block text-amber-800';
+                warn.className = 'mt-1 block text-warn';
                 warn.textContent = `⚠ ${data.warning}`;
                 note.append(warn);
             }

@@ -26,10 +26,10 @@ enum InteractionType: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::Call => 'bg-sky-50 text-sky-700',
-            self::Email => 'bg-violet-50 text-violet-700',
-            self::Meeting => 'bg-amber-50 text-amber-800',
-            self::WhatsApp => 'bg-emerald-50 text-emerald-700',
+            self::Call => 'bg-brand-soft text-brand-text',   // same hues as the dashboard chart
+            self::Email => 'bg-orange-50 text-orange-800',
+            self::Meeting => 'bg-teal-50 text-teal-800',
+            self::WhatsApp => 'bg-amber-50 text-amber-800',
         };
     }
 }

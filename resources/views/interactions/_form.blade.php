@@ -2,7 +2,7 @@
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
     <div>
         <x-input-label for="type" value="Type *" />
-        <select id="type" name="type" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+        <select id="type" name="type" required class="field mt-1 block w-full">
             @foreach (\App\Enums\InteractionType::cases() as $type)
                 <option value="{{ $type->value }}" @selected(old('type', $interaction->type?->value) === $type->value)>{{ $type->label() }}</option>
             @endforeach
@@ -24,7 +24,7 @@
     <div class="sm:col-span-3">
         <x-input-label for="notes" value="Notes *" />
         <textarea id="notes" name="notes" rows="3" required maxlength="5000" placeholder="What was discussed? What's next?"
-                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('notes', $interaction->notes) }}</textarea>
+                  class="field mt-1 block w-full">{{ old('notes', $interaction->notes) }}</textarea>
         <x-input-error :messages="$errors->get('notes')" class="mt-2" />
     </div>
 </div>

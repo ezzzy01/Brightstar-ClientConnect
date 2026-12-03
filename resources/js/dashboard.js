@@ -10,16 +10,21 @@ import { BarController, BarElement, CategoryScale, Chart, Legend, LinearScale, T
 // Only the Chart.js parts we use are bundled (smaller download).
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
-// Categorical slots 1-4 in fixed order, checked with a colour-blindness validator
-// (worst adjacent pair ΔE 11.8). Colour follows the interaction type, never its rank.
-const SERIES = { call: '#257de0', email: '#f47230', meeting: '#00b894', whatsapp: '#f2a600' };
-const SINGLE = '#257de0'; // one series -> one hue
-const TEXT = '#374151';
-const MUTED = '#6b7280';
-const GRID = '#e5e7eb';
-const SURFACE = '#ffffff';
+// Categorical slots 1-4 in fixed order, Brightstar blue first, checked with a colour-blindness
+// validator (worst adjacent pair ΔE 11.8). Colour follows the interaction type, never its rank,
+// and matches the interaction badges on every page.
+const SERIES = { call: '#1b75bc', email: '#f47230', meeting: '#00b894', whatsapp: '#f2a600' };
+const SINGLE = '#1b75bc'; // one series -> one hue (Brightstar blue)
 
-Chart.defaults.font.family = "Figtree, ui-sans-serif, system-ui, sans-serif";
+// Text, grid and background come from the theme's CSS variables (resources/css/app.css),
+// so the charts always match the page.
+const token = (name) => `rgb(${getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim()})`;
+const TEXT = token('ink');
+const MUTED = token('muted');
+const GRID = token('line');
+const SURFACE = token('surface');
+
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 Chart.defaults.color = MUTED;
 
 export async function loadDashboardCharts(root) {

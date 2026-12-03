@@ -25,10 +25,10 @@ enum TicketStatus: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::Open => 'bg-blue-50 text-blue-700',
-            self::InProgress => 'bg-amber-50 text-amber-800',
-            self::Resolved => 'bg-emerald-50 text-emerald-700',
-            self::Closed => 'bg-gray-100 text-gray-600',
+            self::Open => 'bg-brand-soft text-brand-text',
+            self::InProgress => 'bg-violet-50 text-violet-800',
+            self::Resolved => 'bg-good-soft text-good',
+            self::Closed => 'bg-sunken text-muted',
         };
     }
 

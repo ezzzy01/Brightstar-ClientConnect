@@ -67,6 +67,27 @@
         height: 4px;
         background: linear-gradient(90deg, rgb(var(--brand)) 0 72%, rgb(var(--star)) 72% 100%);
     }
+    /* Building blocks used by every screen (one place to restyle them). */
+    .card { @apply rounded-xl border border-line bg-surface shadow-card; }
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold shadow-card transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50; }
+    .btn-primary { @apply bg-brand text-on-brand hover:bg-brand-hover; }
+    .btn-secondary { @apply border border-line-strong bg-surface text-ink hover:bg-tint; }
+    .btn-danger { @apply bg-bad text-white hover:opacity-90; }
+    /* Filter pills (status tabs, report type ...). */
+    .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1 font-medium text-muted transition hover:border-brand/50 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand; }
+    .chip-active { @apply border-brand bg-brand text-on-brand hover:text-on-brand; }
+    /* Inputs, selects, textareas outside the Breeze <x-text-input>. */
+    .field { @apply rounded-lg border-line-strong bg-surface text-ink placeholder:text-faint shadow-sm focus:border-brand focus:ring-brand; }
+    .table-head { @apply bg-sunken text-left text-xs font-semibold uppercase tracking-wide text-muted; }
+    /* Small section label with the red Brightstar star in front. */
+    .eyebrow { @apply inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted; }
+    .eyebrow::before { content: ""; width: 0.7rem; height: 0.7rem; background: rgb(var(--star));
+        clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+
+    /* Table rows light up under the mouse. */
+    .card tbody tr { @apply transition-colors; }
+    .card tbody tr:hover { @apply bg-tint/60; }
+
     /* Links inside text. */
     .link { @apply font-medium text-brand-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-sm; }
 }

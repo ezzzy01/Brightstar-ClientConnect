@@ -1,12 +1,12 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Tickets</h2>
-            <a href="{{ route('tickets.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 rounded-md text-xs font-semibold text-white uppercase tracking-widest hover:bg-gray-700">+ New ticket</a>
+            <h2 class="text-2xl font-extrabold tracking-tight text-ink">Tickets</h2>
+            <a href="{{ route('tickets.create') }}" class="btn btn-primary">+ New ticket</a>
         </div>
     </x-slot>
 
-    @php($field = 'rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500')
+    @php($field = 'field')
     <div class="py-8">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4">
 
@@ -17,7 +17,7 @@
                     + ['all' => ['All', $counts->sum()]])
                 @foreach ($tabs as $value => [$label, $count])
                     <a href="{{ route('tickets.index', array_merge(request()->except('page'), ['status' => $value])) }}"
-                       class="rounded-full px-3 py-1 {{ $filters['status'] === $value ? 'bg-gray-800 text-white' : 'bg-white text-gray-700 border border-gray-300' }}">
+                       class="chip {{ $filters['status'] === $value ? 'chip-active' : '' }}">
                         {{ $label }} <span class="opacity-70">{{ $count }}</span>
                     </a>
                 @endforeach
@@ -52,9 +52,9 @@
                 <x-primary-button>Filter</x-primary-button>
             </form>
 
-            <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 text-sm">
-                    <thead class="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <div class="card overflow-x-auto">
+                <table class="min-w-full divide-y divide-line text-sm">
+                    <thead class="table-head">
                         <tr>
                             <th scope="col" class="px-4 py-3">#</th>
                             <th scope="col" class="px-4 py-3">Title</th>
@@ -64,18 +64,18 @@
                             <th scope="col" class="px-4 py-3">Created</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-line">
                         @forelse ($tickets as $ticket)
-                            <tr class="hover:bg-gray-50">
-                                <td class="px-4 py-3 text-gray-500">{{ $ticket->id }}</td>
-                                <td class="px-4 py-3 font-medium"><a href="{{ route('tickets.show', $ticket) }}" class="text-indigo-700 hover:underline">{{ $ticket->title }}</a></td>
+                            <tr class="hover:bg-tint">
+                                <td class="px-4 py-3 text-muted">{{ $ticket->id }}</td>
+                                <td class="px-4 py-3 font-medium"><a href="{{ route('tickets.show', $ticket) }}" class="text-brand-text hover:underline">{{ $ticket->title }}</a></td>
                                 <td class="px-4 py-3">{{ $ticket->customer->name }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap">@include('tickets._badges')</td>
-                                <td class="px-4 py-3 whitespace-nowrap">{!! $ticket->assignee ? e($ticket->assignee->name) : '<span class="text-gray-400">Unassigned</span>' !!}</td>
-                                <td class="px-4 py-3 whitespace-nowrap text-gray-500">{{ $ticket->created_at->diffForHumans() }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap">{!! $ticket->assignee ? e($ticket->assignee->name) : '<span class="text-faint">Unassigned</span>' !!}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-muted">{{ $ticket->created_at->diffForHumans() }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="px-4 py-10 text-center text-gray-500">No tickets match these filters.</td></tr>
+                            <tr><td colspan="6" class="px-4 py-10 text-center text-muted">No tickets match these filters.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

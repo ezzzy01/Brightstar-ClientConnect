@@ -27,14 +27,14 @@
     <div class="sm:col-span-2">
         <x-input-label for="address" value="Address" />
         <textarea id="address" name="address" rows="3" maxlength="1000"
-                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('address', $customer->address) }}</textarea>
+                  class="field mt-1 block w-full">{{ old('address', $customer->address) }}</textarea>
         <x-input-error :messages="$errors->get('address')" class="mt-2" />
     </div>
 
     <div class="sm:col-span-2">
         <x-input-label for="notes" value="Notes" />
         <textarea id="notes" name="notes" rows="4" maxlength="5000"
-                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('notes', $customer->notes) }}</textarea>
+                  class="field mt-1 block w-full">{{ old('notes', $customer->notes) }}</textarea>
         <x-input-error :messages="$errors->get('notes')" class="mt-2" />
     </div>
 </div>

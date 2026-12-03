@@ -16,9 +16,9 @@ enum TicketPriority: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::Low => 'bg-gray-100 text-gray-600',
-            self::Medium => 'bg-orange-50 text-orange-700',
-            self::High => 'bg-red-50 text-red-700',
+            self::Low => 'bg-sunken text-muted',
+            self::Medium => 'bg-warn-soft text-warn',
+            self::High => 'bg-bad-soft text-bad',
         };
     }
 
