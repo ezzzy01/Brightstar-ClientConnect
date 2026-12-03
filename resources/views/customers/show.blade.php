@@ -33,7 +33,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div class="card p-6">
                 <dl class="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 text-sm">
                     <div><dt class="text-muted">Phone</dt><dd class="mt-1 font-medium">{{ $customer->phone }}</dd></div>

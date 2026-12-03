@@ -10,7 +10,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             @can('viewAny', App\Models\User::class)
                 @php($waiting = App\Models\User::pending()->count())
@@ -22,7 +22,7 @@
             @endcan
 
             {{-- Headline numbers: stat tiles, not charts --}}
-            <section aria-label="Totals" class="grid grid-cols-2 gap-4 lg:grid-cols-4 px-4 sm:px-0">
+            <section aria-label="Totals" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 @php($tiles = [
                     // [label, number, note, link, does the note need attention?]
                     ['Customers', $stats['customers'], "+{$stats['newCustomers']} this month", route('customers.index'), false],
@@ -41,7 +41,7 @@
 
             {{-- Charts: filled in by resources/js/dashboard.js after the page loads --}}
             <section data-dashboard-charts data-url="{{ route('dashboard.charts') }}" class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                <p data-chart-status class="lg:col-span-3 px-4 sm:px-0 text-sm text-muted" role="status">Loading charts…</p>
+                <p data-chart-status class="lg:col-span-3 text-sm text-muted" role="status">Loading charts…</p>
 
                 <figure class="lg:col-span-2 card p-6">
                     <figcaption class="font-semibold text-ink">Interactions per week <span class="font-normal text-muted">· last 12 weeks</span></figcaption>

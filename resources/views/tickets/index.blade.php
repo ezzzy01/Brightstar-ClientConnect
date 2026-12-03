@@ -8,10 +8,10 @@
 
     @php($field = 'field')
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
 
             {{-- Status tabs with counts --}}
-            <div class="flex flex-wrap gap-2 px-4 sm:px-0 text-sm">
+            <div class="flex flex-wrap gap-2 text-sm">
                 @php($tabs = ['active' => ['Active', ($counts['open'] ?? 0) + ($counts['in_progress'] ?? 0)]]
                     + collect(\App\Enums\TicketStatus::cases())->mapWithKeys(fn ($s) => [$s->value => [$s->label(), $counts[$s->value] ?? 0]])->all()
                     + ['all' => ['All', $counts->sum()]])
@@ -23,7 +23,7 @@
                 @endforeach
             </div>
 
-            <form method="GET" action="{{ route('tickets.index') }}" class="flex flex-wrap gap-2 px-4 sm:px-0">
+            <form method="GET" action="{{ route('tickets.index') }}" class="flex flex-wrap gap-2">
                 <input type="hidden" name="status" value="{{ $filters['status'] }}">
                 <label for="q" class="sr-only">Search</label>
                 <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" placeholder="Title or customer name" class="flex-1 min-w-[14rem] {{ $field }}">
@@ -80,7 +80,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="px-4 sm:px-0">{{ $tickets->links() }}</div>
+            <div>{{ $tickets->links() }}</div>
         </div>
     </div>
 </x-app-layout>

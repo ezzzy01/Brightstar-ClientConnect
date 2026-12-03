@@ -5,10 +5,10 @@
 
     @php($field = 'field mt-1 block w-full')
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             {{-- Report type tabs (only the ones this user may run) --}}
-            <nav class="flex gap-2 px-4 sm:px-0 text-sm" aria-label="Report type">
+            <nav class="flex gap-2 text-sm" aria-label="Report type">
                 @foreach (['tickets' => 'Tickets', 'customers' => 'Customers'] as $value => $label)
                     @can("export-{$value}")
                         <a href="{{ route('reports.show', $value) }}" @if ($type === $value) aria-current="page" @endif

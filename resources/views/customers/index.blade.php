@@ -10,10 +10,10 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
 
             {{-- Search: a normal GET form, so the search is in the URL (?q=ali) and can be bookmarked --}}
-            <form method="GET" action="{{ route('customers.index') }}" class="flex flex-wrap gap-2 px-4 sm:px-0">
+            <form method="GET" action="{{ route('customers.index') }}" class="flex flex-wrap gap-2">
                 <label for="q" class="sr-only">Search customers</label>
                 <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Search name, email, phone or ID number"
                        class="flex-1 min-w-[16rem] field">
@@ -67,7 +67,7 @@
                 </table>
             </div>
 
-            <div class="px-4 sm:px-0">
+            <div>
                 {{ $customers->links() }}
             </div>
         </div>

@@ -5,7 +5,7 @@
 
     @php($field = 'rounded-md border-line-strong text-sm shadow-sm focus:border-brand focus:ring-brand')
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <section class="card p-6">
                 <h3 class="font-semibold text-ink">Waiting for approval <span class="font-normal text-muted">({{ $pending->count() }})</span></h3>

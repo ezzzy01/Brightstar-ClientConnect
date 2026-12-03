@@ -72,7 +72,7 @@
     .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold shadow-card transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50; }
     .btn-primary { @apply bg-brand text-on-brand hover:bg-brand-hover; }
     .btn-secondary { @apply border border-line-strong bg-surface text-ink hover:bg-tint; }
-    .btn-danger { @apply bg-bad text-white hover:opacity-90; }
+    .btn-danger { @apply bg-bad text-white hover:opacity-90 dark:text-page; }
     /* Filter pills (status tabs, report type ...). */
     .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1 font-medium text-muted transition hover:border-brand/50 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand; }
     .chip-active { @apply border-brand bg-brand text-on-brand hover:text-on-brand; }

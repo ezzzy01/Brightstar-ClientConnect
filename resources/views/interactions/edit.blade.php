@@ -5,7 +5,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-4">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
             <form method="POST" action="{{ route('interactions.update', $interaction) }}" class="card p-6 space-y-6">
                 @csrf
                 @method('PUT')
@@ -17,7 +17,7 @@
             </form>
 
             @can('delete', $interaction)
-            <form method="POST" action="{{ route('interactions.destroy', $interaction) }}" class="px-4 sm:px-0"
+            <form method="POST" action="{{ route('interactions.destroy', $interaction) }}" 
                   onsubmit="return confirm('Delete this interaction?');">
                 @csrf
                 @method('DELETE')

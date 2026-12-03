@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+{{-- theme-auto: follows the computer's light / dark setting (colours in resources/css/app.css). --}}
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="theme-auto">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <meta name="theme-color" content="#f4f5f7">
+        <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name', 'ClientConnect') }}</title>

@@ -4,9 +4,9 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
 
-            <div class="flex flex-wrap gap-2 px-4 sm:px-0 text-sm">
+            <div class="flex flex-wrap gap-2 text-sm">
                 <a href="{{ route('interactions.index') }}"
                    class="chip {{ empty($filters['follow_up']) ? 'chip-active' : '' }}">All</a>
                 <a href="{{ route('interactions.index', ['follow_up' => 'due']) }}"
@@ -17,7 +17,7 @@
                    class="chip {{ ($filters['follow_up'] ?? null) === 'pending' ? 'chip-active' : '' }}">All open follow-ups</a>
             </div>
 
-            <form method="GET" action="{{ route('interactions.index') }}" class="flex flex-wrap gap-2 px-4 sm:px-0">
+            <form method="GET" action="{{ route('interactions.index') }}" class="flex flex-wrap gap-2">
                 @if (! empty($filters['follow_up']))
                     <input type="hidden" name="follow_up" value="{{ $filters['follow_up'] }}">
                 @endif
@@ -63,7 +63,7 @@
                 </table>
             </div>
 
-            <div class="px-4 sm:px-0">{{ $interactions->links() }}</div>
+            <div>{{ $interactions->links() }}</div>
         </div>
     </div>
 </x-app-layout>

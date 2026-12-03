@@ -13,7 +13,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div class="lg:col-span-2 self-start card p-6">
                 <h3 class="text-sm text-muted">Description</h3>
                 <p class="mt-2 whitespace-pre-line text-ink">{{ $ticket->description }}</p>

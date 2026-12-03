@@ -27,9 +27,9 @@ enum InteractionType: string
     {
         return match ($this) {
             self::Call => 'bg-brand-soft text-brand-text',   // same hues as the dashboard chart
-            self::Email => 'bg-orange-50 text-orange-800',
-            self::Meeting => 'bg-teal-50 text-teal-800',
-            self::WhatsApp => 'bg-amber-50 text-amber-800',
+            self::Email => 'bg-orange-50 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
+            self::Meeting => 'bg-teal-50 text-teal-800 dark:bg-teal-500/15 dark:text-teal-300',
+            self::WhatsApp => 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
         };
     }
 }

@@ -4,7 +4,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <form method="POST" action="{{ route('customers.update', $customer) }}" class="card p-6 space-y-6">
                 @csrf
                 @method('PUT') {{-- HTML forms only send GET/POST; this hidden field tells Laravel it's a PUT --}}
