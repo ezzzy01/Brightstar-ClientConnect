@@ -265,7 +265,7 @@ A few decisions, and why:
 docker compose exec app php artisan test
 ```
 
-118 feature tests cover authentication and approval, every permission rule (including the 403 cases),
+138 feature tests cover authentication and approval, every permission rule (including the 403 cases),
 ID-number masking, customer / interaction / ticket CRUD and filters, reports (CSV content, filters,
 formula escaping, PDF), dashboard data, security headers and the AI features. The AI tests use
 `Http::fake()` in place of Ollama, so they run without a model.

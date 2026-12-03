@@ -1,6 +1,9 @@
 <x-app-layout>
+    <x-slot name="title">Interactions</x-slot>
     <x-slot name="header">
-        <h2 class="text-2xl font-extrabold tracking-tight text-ink">Interactions</h2>
+        <x-page-header eyebrow="Interactions" heading="Interaction log">
+            <p class="mt-1 text-sm text-muted">Calls, emails, meetings and WhatsApp messages with every customer, newest first. Log a new one on the customer's page.</p>
+        </x-page-header>
     </x-slot>
 
     <div class="py-8">

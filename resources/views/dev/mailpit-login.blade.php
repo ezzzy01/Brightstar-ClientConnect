@@ -25,7 +25,7 @@
                 </span>
                 <div>
                     <p class="eyebrow">Developer tool</p>
-                    <h1 class="text-2xl font-extrabold tracking-tight text-ink">Test inbox</h1>
+                    <h1 class="text-2xl font-bold tracking-tight text-ink">Test inbox</h1>
                 </div>
             </div>
             <p class="mt-3 text-sm text-muted">Mailpit catches the emails ClientConnect sends while developing: password resets, verification and approvals.</p>

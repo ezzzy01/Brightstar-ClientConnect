@@ -1,21 +1,24 @@
 <x-app-layout>
     <x-slot name="title">Dashboard</x-slot>
     <x-slot name="header">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <p class="eyebrow">Dashboard</p>
-                <h1 class="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">Good {{ now()->hour < 12 ? 'morning' : (now()->hour < 18 ? 'afternoon' : 'evening') }}, {{ Str::before(auth()->user()->name, ' ') }}</h1>
-                <p class="mt-1 text-sm text-muted"><time datetime="{{ now()->toDateString() }}">{{ now()->format('l, j F Y') }}</time></p>
-            </div>
-            <div class="flex flex-wrap gap-2">
+        @php
+            $greeting = match (true) {
+                now()->hour < 12 => 'Good morning',
+                now()->hour < 18 => 'Good afternoon',
+                default => 'Good evening',
+            };
+        @endphp
+        <x-page-header eyebrow="Dashboard" :heading="$greeting.', '.Str::before(auth()->user()->name, ' ')">
+            <p class="mt-1 text-sm text-muted"><time datetime="{{ now()->toDateString() }}">{{ now()->format('l, j F Y') }}</time></p>
+            <x-slot name="actions">
                 @can('create', App\Models\Customer::class)
                     <a href="{{ route('customers.create') }}" class="btn btn-secondary"><x-icon name="plus" class="h-4 w-4" />Add customer</a>
                 @endcan
                 @can('create', App\Models\Ticket::class)
                     <a href="{{ route('tickets.create') }}" class="btn btn-primary"><x-icon name="plus" class="h-4 w-4" />New ticket</a>
                 @endcan
-            </div>
-        </div>
+            </x-slot>
+        </x-page-header>
     </x-slot>
 
     <div class="py-8">

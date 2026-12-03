@@ -1,11 +1,12 @@
 <x-app-layout>
+    <x-slot name="title">Profile</x-slot>
     <x-slot name="header">
-        <h2 class="text-2xl font-extrabold tracking-tight text-ink">
-            {{ __('Profile') }}
-        </h2>
+        <x-page-header eyebrow="Account" heading="Your profile">
+            <p class="mt-1 text-sm text-muted">Your name, email address and password.</p>
+        </x-page-header>
     </x-slot>
 
-    <div class="py-12">
+    <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div class="card p-4 sm:p-8">
                 <div class="max-w-xl">

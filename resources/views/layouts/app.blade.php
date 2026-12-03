@@ -6,7 +6,8 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name', 'ClientConnect') }}</title>
+        {{-- $title is a slot, already escaped once: print it as it is ("$title.' · '" would escape it twice). --}}
+        <title>@isset($title){{ $title }} · @endisset{{ config('app.name', 'ClientConnect') }}</title>
 
         {{-- Before the CSS: picks light or dark so the page never flashes the wrong colours. --}}
         <x-theme-script />
@@ -55,5 +56,7 @@
                 </main>
             </div>
         </div>
+
+        <x-confirm-dialog />
     </body>
 </html>

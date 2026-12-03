@@ -40,6 +40,8 @@ export default {
                 warn: { DEFAULT: token('warn'), soft: token('warn-soft') },
                 bad: { DEFAULT: token('bad'), soft: token('bad-soft') },
                 side: token('side'),
+                // Fixed, not a token: red text on the always-dark sign-in panel (5:1 contrast on the sidebar black).
+                'star-on-dark': '#ff4d52',
             },
             boxShadow: {
                 card: '0 1px 2px rgb(16 24 40 / 0.06)',

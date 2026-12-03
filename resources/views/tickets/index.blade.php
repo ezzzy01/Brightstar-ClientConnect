@@ -1,9 +1,14 @@
 <x-app-layout>
+    <x-slot name="title">Tickets</x-slot>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="text-2xl font-extrabold tracking-tight text-ink">Tickets</h2>
-            <a href="{{ route('tickets.create') }}" class="btn btn-primary">+ New ticket</a>
-        </div>
+        <x-page-header eyebrow="Tickets" heading="Helpdesk tickets">
+            <p class="mt-1 text-sm text-muted">Filter by status, priority or who it's assigned to.</p>
+            @can('create', App\Models\Ticket::class)
+                <x-slot name="actions">
+                    <a href="{{ route('tickets.create') }}" class="btn btn-primary"><x-icon name="plus" class="h-4 w-4" />New ticket</a>
+                </x-slot>
+            @endcan
+        </x-page-header>
     </x-slot>
 
     @php($field = 'field')

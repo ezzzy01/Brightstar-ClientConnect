@@ -77,7 +77,7 @@
                             @foreach ($element as $page => $url)
                                 @if ($page == $paginator->currentPage())
                                     <span aria-current="page">
-                                        <span class="inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-on-brand bg-brand border border-brand font-semibold cursor-default leading-5">{{ $page }}</span>
+                                        <span class="inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-page bg-ink border border-ink font-semibold cursor-default leading-5">{{ $page }}</span>
                                     </span>
                                 @else
                                     <a href="{{ $url }}" class="inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-ink bg-surface border border-line-strong leading-5 hover:text-ink focus:outline-none focus:ring ring-brand/40 focus:border-brand active:bg-tint active:text-ink transition ease-in-out duration-150 hover:bg-tint" aria-label="{{ __('Go to page :page', ['page' => $page]) }}">

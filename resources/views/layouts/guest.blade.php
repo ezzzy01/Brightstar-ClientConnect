@@ -9,7 +9,7 @@
         <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ isset($heading) ? strip_tags($heading).' · ' : '' }}{{ config('app.name', 'ClientConnect') }}</title>
+        <title>@isset($heading){{ Str::of($heading)->stripTags()->toHtmlString() }} · @endisset{{ config('app.name', 'ClientConnect') }}</title>
 
         <x-theme-script />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -17,14 +17,14 @@
     <body class="font-sans antialiased">
         <div class="min-h-screen lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             {{-- Left: brand panel (wide screens only). Always dark, like the Brightstar Insights hero. --}}
-            <aside class="relative hidden overflow-hidden bg-[#231f20] text-white lg:flex lg:flex-col">
+            <aside class="relative hidden overflow-hidden bg-side text-white lg:flex lg:flex-col">
                 <div class="brand-stripe" aria-hidden="true"></div>
                 <img src="/img/brand/star.svg" alt="" aria-hidden="true" class="pointer-events-none absolute -right-24 -bottom-20 w-[26rem] opacity-[0.07]">
                 <div class="flex flex-1 flex-col justify-between p-12 xl:p-16">
                     <x-brand on-dark size="lg" />
 
                     <div class="max-w-md">
-                        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-[#ff4d52]">Customer relationships</p>
+                        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-star-on-dark">Customer relationships</p>
                         <h2 class="mt-4 text-4xl font-extrabold leading-tight tracking-tight xl:text-5xl">Every customer, call and ticket in one place.</h2>
                         <ul class="mt-8 space-y-4 text-base text-white/75">
                             @foreach (['Customer records with the full history of calls, emails, meetings and WhatsApp', 'Helpdesk tickets with priorities and a support queue', 'Reports in CSV and PDF, and a live dashboard'] as $point)
@@ -48,7 +48,7 @@
                         <a href="/" class="mb-8 inline-flex lg:hidden"><x-brand /></a>
 
                         @isset($heading)
-                            <h1 class="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{{ $heading }}</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{{ $heading }}</h1>
                         @endisset
                         @isset($intro)
                             <p class="mt-2 text-sm text-muted">{{ $intro }}</p>

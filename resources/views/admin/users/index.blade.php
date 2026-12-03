@@ -1,6 +1,9 @@
 <x-app-layout>
+    <x-slot name="title">Users</x-slot>
     <x-slot name="header">
-        <h2 class="text-2xl font-extrabold tracking-tight text-ink">Users</h2>
+        <x-page-header eyebrow="Manage" heading="Users and access">
+            <p class="mt-1 text-sm text-muted">Approve new sign-ups, choose each person's role, and turn access off when someone leaves.</p>
+        </x-page-header>
     </x-slot>
 
     @php($field = 'rounded-md border-line-strong text-sm shadow-sm focus:border-brand focus:ring-brand')
@@ -8,7 +11,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <section class="card p-6">
-                <h3 class="font-semibold text-ink">Waiting for approval <span class="font-normal text-muted">({{ $pending->count() }})</span></h3>
+                <h2 class="font-semibold text-ink">Waiting for approval <span class="font-normal text-muted">({{ $pending->count() }})</span></h2>
                 <x-input-error :messages="$errors->get('approve')" class="mt-2" />
                 @forelse ($pending as $user)
                     <form method="POST" action="{{ route('admin.users.update', $user) }}" class="mt-4 flex flex-wrap items-center gap-3 rounded-md border border-warn/30 bg-warn-soft p-3 text-sm">
@@ -76,10 +79,10 @@
                                 </td>
                                 <td class="px-4 py-3 text-right">
                                     @can('delete', $user)
-                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Delete {{ addslashes($user->name) }}? Their customers, notes and tickets are kept.');">
+                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" data-confirm="Delete {{ $user->name }}'s account? The customers, notes and tickets they added are kept." data-confirm-button="Delete user">
                                             @csrf
                                             @method('DELETE')
-                                            <button class="text-sm text-bad hover:underline">Delete</button>
+                                            <button class="text-sm font-medium text-bad hover:underline">Delete</button>
                                         </form>
                                     @endcan
                                 </td>

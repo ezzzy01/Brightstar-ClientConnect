@@ -12,7 +12,9 @@ use Symfony\Component\HttpFoundation\Response;
  * JSON, downloads and error pages all get them.
  *
  * Not yet: Content-Security-Policy (needs Alpine's CSP build and nonces, and the Vite dev
- * server complicates it) and HSTS (needs HTTPS first). Both are production steps.
+ * server complicates it) and HSTS (needs HTTPS first). Both are production steps. One step is
+ * done: the views have no inline onclick / onsubmit handlers (LayoutTest checks), so a CSP
+ * would only need a nonce for the small theme script in <head>.
  */
 class SecurityHeaders
 {

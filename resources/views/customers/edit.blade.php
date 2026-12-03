@@ -1,6 +1,7 @@
 <x-app-layout>
+    <x-slot name="title">Edit {{ $customer->name }}</x-slot>
     <x-slot name="header">
-        <h2 class="text-2xl font-extrabold tracking-tight text-ink">Edit {{ $customer->name }}</h2>
+        <x-page-header :crumbs="[['Customers', route('customers.index')], [$customer->name, route('customers.show', $customer)]]" heading="Edit customer" />
     </x-slot>
 
     <div class="py-8">

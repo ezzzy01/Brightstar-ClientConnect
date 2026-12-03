@@ -1,7 +1,7 @@
 <x-app-layout>
+    <x-slot name="title">Edit interaction</x-slot>
     <x-slot name="header">
-        <a href="{{ route('customers.show', $interaction->customer) }}" class="text-sm text-muted hover:underline">← {{ $interaction->customer->name }}</a>
-        <h2 class="text-2xl font-extrabold tracking-tight text-ink">Edit interaction</h2>
+        <x-page-header :crumbs="[['Customers', route('customers.index')], [$interaction->customer->name, route('customers.show', $interaction->customer)]]" heading="Edit interaction" />
     </x-slot>
 
     <div class="py-8">
@@ -18,10 +18,10 @@
 
             @can('delete', $interaction)
             <form method="POST" action="{{ route('interactions.destroy', $interaction) }}" 
-                  onsubmit="return confirm('Delete this interaction?');">
+                  data-confirm="Delete this interaction with {{ $interaction->customer->name }}? This can't be undone." data-confirm-button="Delete interaction">
                 @csrf
                 @method('DELETE')
-                <button class="text-sm text-bad hover:underline">Delete this interaction</button>
+                <button class="inline-flex items-center gap-1.5 text-sm font-medium text-bad hover:underline"><x-icon name="trash" class="h-4 w-4" />Delete this interaction</button>
             </form>
             @endcan
         </div>

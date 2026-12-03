@@ -1,12 +1,14 @@
 <x-app-layout>
+    <x-slot name="title">Customers</x-slot>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="text-2xl font-extrabold tracking-tight text-ink">Customers</h2>
-            <a href="{{ route('customers.create') }}"
-               class="btn btn-primary">
-                + Add customer
-            </a>
-        </div>
+        <x-page-header eyebrow="Customers" heading="All customers">
+            <p class="mt-1 text-sm text-muted">Open a customer to see every call, email, meeting and ticket with them.</p>
+            @can('create', App\Models\Customer::class)
+                <x-slot name="actions">
+                    <a href="{{ route('customers.create') }}" class="btn btn-primary"><x-icon name="plus" class="h-4 w-4" />Add customer</a>
+                </x-slot>
+            @endcan
+        </x-page-header>
     </x-slot>
 
     <div class="py-8">

@@ -1,21 +1,20 @@
 <x-app-layout>
+    <x-slot name="title">#{{ $ticket->id }} {{ $ticket->title }}</x-slot>
     <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <a href="{{ route('tickets.index') }}" class="text-sm text-muted hover:underline">← Tickets</a>
-                <h2 class="text-2xl font-extrabold tracking-tight text-ink">#{{ $ticket->id }} {{ $ticket->title }}</h2>
-                <div class="mt-2 flex gap-2">@include('tickets._badges')</div>
-            </div>
+        <x-page-header :crumbs="[['Tickets', route('tickets.index')]]" :heading="'#'.$ticket->id.' '.$ticket->title">
+            <div class="mt-2 flex flex-wrap items-center gap-2">@include('tickets._badges')</div>
             @can('update', $ticket)
-            <a href="{{ route('tickets.edit', $ticket) }}" class="btn btn-secondary">Edit</a>
+                <x-slot name="actions">
+                    <a href="{{ route('tickets.edit', $ticket) }}" class="btn btn-secondary"><x-icon name="pencil" class="h-4 w-4" />Edit</a>
+                </x-slot>
             @endcan
-        </div>
+        </x-page-header>
     </x-slot>
 
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div class="lg:col-span-2 self-start card p-6">
-                <h3 class="text-sm text-muted">Description</h3>
+                <h2 class="text-sm text-muted">Description</h2>
                 <p class="mt-2 whitespace-pre-line text-ink">{{ $ticket->description }}</p>
             </div>
 

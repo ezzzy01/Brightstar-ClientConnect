@@ -36,11 +36,12 @@ The `node` container runs Vite with hot reload; `npm run build` must keep workin
 | Fixed lists | `app/Enums`: role, interaction type, ticket status and priority, with labels and badge colours |
 | Reports and exports | `app/Reports`, `app/Exports` |
 | Local AI | `app/Services/LocalAi.php`, `CustomerInsights.php`, `TicketTriage.php` |
-| Page shell | `resources/views/layouts/app.blade.php` + `topbar.blade.php`; sidebar links and counts in `app/View/Components/Sidebar.php` |
+| Page shell | `resources/views/layouts/app.blade.php` + `topbar.blade.php`; sidebar links and counts in `app/View/Components/Sidebar.php`; page titles in `<x-page-header>` |
+| Error pages | `resources/views/errors`: their own layout, which reads no session or database, so they work signed out and when MySQL is down |
 | Search (top bar) | `app/Http/Controllers/SearchController.php`, reusing `Customer::search()` and `Ticket::filter()` |
 | Views and styles | `resources/views` (Blade), colour tokens and `.btn` / `.card` / `.chip` in `resources/css/app.css` |
 | Icons | `<x-icon name="tickets" />` (`resources/views/components/icon.blade.php`) |
-| Front-end scripts | `resources/js`: `theme.js` (light / dark / auto); `dashboard.js` and `ai.js` load only on the pages that use them |
+| Front-end scripts | `resources/js`: `theme.js` (light / dark / auto), `confirm.js` (the "Are you sure?" dialog); `dashboard.js` and `ai.js` load only on the pages that use them |
 | Tests | `tests/Feature`, with factory states (`role()`, `pending()`, `status()`, `followUp()`) |
 
 ## Conventions
@@ -59,6 +60,10 @@ The `node` container runs Vite with hot reload; `npm run build` must keep workin
   dark mode keeps working. `dark:` classes apply when `<html>` has the `dark` class. Buttons use `.btn`
   with `.btn-primary` (black), `.btn-secondary` or `.btn-danger`.
 - Blade output uses `{{ }}`; no `{!! !!}`. JavaScript inserts text with `textContent`, never `innerHTML`.
+- Each page sets `<x-slot name="title">` and starts its header with `<x-page-header>`: the page's one h1
+  (LayoutTest checks every page's title and heading order). Pass database values with `:` (`:heading="$customer->name"`).
+- A form that deletes something gets `data-confirm="..."`, which opens the app's own dialog. No inline
+  `onclick` / `onsubmit` handlers in views (a test checks), so a Content-Security-Policy stays possible.
 - AI answers are suggestions: validate them in PHP, label them as AI-generated, and never let the
   model write to the database.
 - Ask the owner before adding a Composer or npm package.

@@ -1,7 +1,7 @@
 <x-app-layout>
+    <x-slot name="title">Edit ticket #{{ $ticket->id }}</x-slot>
     <x-slot name="header">
-        <a href="{{ route('tickets.show', $ticket) }}" class="text-sm text-muted hover:underline">← Ticket #{{ $ticket->id }}</a>
-        <h2 class="text-2xl font-extrabold tracking-tight text-ink">Edit ticket</h2>
+        <x-page-header :crumbs="[['Tickets', route('tickets.index')], ['Ticket #'.$ticket->id, route('tickets.show', $ticket)]]" heading="Edit ticket" />
     </x-slot>
     <div class="py-8">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
@@ -15,10 +15,10 @@
                 </div>
             </form>
             @can('delete', $ticket)
-            <form method="POST" action="{{ route('tickets.destroy', $ticket) }}"  onsubmit="return confirm('Delete ticket #{{ $ticket->id }}?');">
+            <form method="POST" action="{{ route('tickets.destroy', $ticket) }}" data-confirm="Delete ticket #{{ $ticket->id }}, {{ $ticket->title }}? This can't be undone." data-confirm-button="Delete ticket">
                 @csrf
                 @method('DELETE')
-                <button class="text-sm text-bad hover:underline">Delete this ticket</button>
+                <button class="inline-flex items-center gap-1.5 text-sm font-medium text-bad hover:underline"><x-icon name="trash" class="h-4 w-4" />Delete this ticket</button>
             </form>
             @endcan
         </div>

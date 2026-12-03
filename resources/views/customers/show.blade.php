@@ -1,35 +1,40 @@
 <x-app-layout>
+    <x-slot name="title">{{ $customer->name }}</x-slot>
     <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-4">
-                {{-- Initials avatar: first letters of the first two words of the name --}}
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-soft text-base font-bold text-brand-text" aria-hidden="true">
+        @php
+            $interactions = $customer->interactions->count();
+            $tickets = $customer->tickets->count();
+            // Deleting a customer deletes their interactions and tickets too (cascade in the database), so say so.
+            $alsoDeleted = collect([
+                $interactions ? $interactions.' '.Str::plural('interaction', $interactions) : null,
+                $tickets ? $tickets.' '.Str::plural('ticket', $tickets) : null,
+            ])->filter()->join(' and ');
+        @endphp
+        <x-page-header :crumbs="[['Customers', route('customers.index')]]" :heading="$customer->name">
+            <x-slot name="media">
+                {{-- Initials: first letters of the first two words of the name --}}
+                <span class="hidden h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-bold text-brand-text sm:flex" aria-hidden="true">
                     {{ Str::upper(collect(explode(' ', $customer->name))->take(2)->map(fn ($w) => Str::substr($w, 0, 1))->join('')) }}
                 </span>
-                <div>
-                    <a href="{{ route('customers.index') }}" class="text-sm text-muted hover:text-ink hover:underline">← Customers</a>
-                    <h2 class="text-2xl font-extrabold tracking-tight text-ink">{{ $customer->name }}</h2>
-                </div>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('tickets.create', ['customer' => $customer->id]) }}"
-                   class="btn btn-primary">
-                    + New ticket
-                </a>
-                <a href="{{ route('customers.edit', $customer) }}"
-                   class="btn btn-secondary">
-                    Edit
-                </a>
-                @can('delete', $customer)
-                <form method="POST" action="{{ route('customers.destroy', $customer) }}"
-                      onsubmit="return confirm('Delete {{ addslashes($customer->name) }} and all {{ $customer->interactions->count() }} interactions? This cannot be undone.');">
-                    @csrf
-                    @method('DELETE')
-                    <x-danger-button>Delete</x-danger-button>
-                </form>
+            </x-slot>
+            <p class="mt-1 text-sm text-muted">{{ $interactions }} {{ Str::plural('interaction', $interactions) }} · {{ $tickets }} {{ Str::plural('ticket', $tickets) }}</p>
+            <x-slot name="actions">
+                @can('create', App\Models\Ticket::class)
+                    <a href="{{ route('tickets.create', ['customer' => $customer->id]) }}" class="btn btn-primary"><x-icon name="plus" class="h-4 w-4" />New ticket</a>
                 @endcan
-            </div>
-        </div>
+                @can('update', $customer)
+                    <a href="{{ route('customers.edit', $customer) }}" class="btn btn-secondary"><x-icon name="pencil" class="h-4 w-4" />Edit</a>
+                @endcan
+                @can('delete', $customer)
+                    <form method="POST" action="{{ route('customers.destroy', $customer) }}" data-confirm-button="Delete customer"
+                          data-confirm="Delete {{ $customer->name }}?{{ $alsoDeleted ? " Their {$alsoDeleted} will be deleted too." : '' }} This can't be undone.">
+                        @csrf
+                        @method('DELETE')
+                        <x-danger-button><x-icon name="trash" class="h-4 w-4" />Delete</x-danger-button>
+                    </form>
+                @endcan
+            </x-slot>
+        </x-page-header>
     </x-slot>
 
     <div class="py-8">
@@ -52,10 +57,10 @@
                 <section data-ai-summary data-url="{{ route('ai.customer-summary', $customer) }}" class="card border-l-4 border-l-brand p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h3 class="flex items-center gap-2 font-semibold text-ink">
+                            <h2 class="flex items-center gap-2 font-semibold text-ink">
                                 <svg class="h-5 w-5 text-brand-text" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2zm7 11l.9 2.6 2.6.9-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9L19 13z"/></svg>
                                 AI summary
-                            </h3>
+                            </h2>
                             <p class="text-sm text-muted">Reads this customer's history with a local AI model. Nothing leaves this server; ID number, phone and address are not sent.</p>
                         </div>
                         <x-secondary-button type="button">Summarise with AI</x-secondary-button>
@@ -73,7 +78,7 @@
             {{-- Helpdesk tickets for this customer --}}
             @if ($customer->tickets->isNotEmpty())
                 <div class="card p-6">
-                    <h3 class="font-semibold text-ink">Tickets <span class="text-muted font-normal">({{ $customer->tickets->count() }})</span></h3>
+                    <h2 class="font-semibold text-ink">Tickets <span class="text-muted font-normal">({{ $customer->tickets->count() }})</span></h2>
                     <ul class="mt-3 divide-y divide-line text-sm">
                         @foreach ($customer->tickets as $ticket)
                             <li class="flex flex-wrap items-center gap-3 py-2">
@@ -89,14 +94,14 @@
             {{-- Log a new interaction --}}
             <form method="POST" action="{{ route('customers.interactions.store', $customer) }}" class="card p-6 space-y-4">
                 @csrf
-                <h3 class="font-semibold text-ink">Log an interaction</h3>
+                <h2 class="font-semibold text-ink">Log an interaction</h2>
                 @include('interactions._form', ['interaction' => new \App\Models\Interaction])
                 <x-primary-button>Save interaction</x-primary-button>
             </form>
 
             {{-- Timeline, newest first --}}
             <div class="card p-6">
-                <h3 class="font-semibold text-ink">History <span class="text-muted font-normal">({{ $customer->interactions->count() }})</span></h3>
+                <h2 class="font-semibold text-ink">History <span class="text-muted font-normal">({{ $customer->interactions->count() }})</span></h2>
                 <ol class="mt-4 space-y-5 border-s border-line ms-2">
                     @forelse ($customer->interactions as $interaction)
                         <li class="ms-5 relative">

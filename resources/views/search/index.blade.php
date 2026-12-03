@@ -1,14 +1,7 @@
 <x-app-layout>
     <x-slot name="title">{{ $term === '' ? 'Search' : "Search: {$term}" }}</x-slot>
     <x-slot name="header">
-        <p class="eyebrow">Search</p>
-        <h1 class="mt-1.5 text-2xl font-bold tracking-tight text-ink">
-            @if ($term === '')
-                Search customers and tickets
-            @else
-                Results for “{{ $term }}”
-            @endif
-        </h1>
+        <x-page-header eyebrow="Search" :heading="$term === '' ? 'Search customers and tickets' : 'Results for “'.$term.'”'" />
     </x-slot>
 
     <div class="py-8">

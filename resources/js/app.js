@@ -1,10 +1,12 @@
 import Alpine from 'alpinejs';
 import { initTheme } from './theme';
+import { initConfirm } from './confirm';
 
 window.Alpine = Alpine;
 
 initTheme(Alpine); // light / dark / auto switch in the top bar
 Alpine.start();
+initConfirm(); // "Are you sure?" for forms with data-confirm (deleting a customer, ticket, interaction, user)
 
 // "/" jumps to the search box in the top bar (as on GitHub), unless you're typing somewhere.
 document.addEventListener('keydown', (event) => {

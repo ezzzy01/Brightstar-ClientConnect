@@ -1,6 +1,9 @@
 <x-app-layout>
+    <x-slot name="title">{{ $report->title() }}</x-slot>
     <x-slot name="header">
-        <h2 class="text-2xl font-extrabold tracking-tight text-ink">Reports</h2>
+        <x-page-header eyebrow="Reports" :heading="$report->title()">
+            <p class="mt-1 text-sm text-muted">Filter the records, check the preview, then download every matching row as CSV (for Excel) or PDF.</p>
+        </x-page-header>
     </x-slot>
 
     @php($field = 'field mt-1 block w-full')
@@ -87,21 +90,21 @@
             <section class="card p-6 space-y-4">
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <h3 class="font-semibold text-ink">{{ $report->title() }}</h3>
+                        <h2 class="font-semibold text-ink">Summary</h2>
                         <p class="text-sm text-muted">{{ $report->describeFilters() }}</p>
                     </div>
                     <div class="flex gap-2">
                         <a href="{{ route('reports.csv', ['type' => $type] + $filters) }}"
-                           class="btn btn-primary">Download CSV</a>
+                           class="btn btn-primary"><x-icon name="download" class="h-4 w-4" />Download CSV</a>
                         <a href="{{ route('reports.pdf', ['type' => $type] + $filters) }}"
-                           class="btn btn-secondary">Download PDF</a>
+                           class="btn btn-secondary"><x-icon name="download" class="h-4 w-4" />Download PDF</a>
                     </div>
                 </div>
                 <dl class="grid grid-cols-2 gap-4 sm:grid-cols-4">
                     @foreach ($report->summary() as $label => $value)
                         <div class="rounded-md bg-sunken p-4">
                             <dt class="eyebrow">{{ $label }}</dt>
-                            <dd class="mt-2 text-3xl font-extrabold tracking-tight text-ink tabular-nums">{{ $value }}</dd>
+                            <dd class="mt-2 text-3xl font-bold tracking-tight text-ink tabular-nums">{{ $value }}</dd>
                         </div>
                     @endforeach
                 </dl>
