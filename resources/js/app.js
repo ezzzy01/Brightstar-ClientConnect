@@ -10,3 +10,13 @@ const charts = document.querySelector('[data-dashboard-charts]');
 if (charts) {
     import('./dashboard').then(({ loadDashboardCharts }) => loadDashboardCharts(charts));
 }
+
+// AI buttons (customer page, ticket form): same idea, loaded only where they appear.
+const summary = document.querySelector('[data-ai-summary]');
+const priority = document.querySelector('[data-ai-priority]');
+if (summary || priority) {
+    import('./ai').then((ai) => {
+        if (summary) ai.initCustomerSummary(summary);
+        if (priority) ai.initPrioritySuggestion(priority);
+    });
+}

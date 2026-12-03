@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AiController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InteractionController;
@@ -45,6 +46,12 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
 
     Route::resource('tickets', TicketController::class);
     Route::patch('tickets/{ticket}/quick', [TicketController::class, 'quickUpdate'])->name('tickets.quick-update');
+
+    // AI helpers (local model). throttle:ai = max 10 requests a minute per user (AppServiceProvider).
+    Route::middleware('throttle:ai')->group(function () {
+        Route::post('customers/{customer}/ai-summary', [AiController::class, 'customerSummary'])->name('ai.customer-summary');
+        Route::post('tickets/suggest-priority', [AiController::class, 'suggestPriority'])->name('ai.suggest-priority');
+    });
 
     // Reports: {type} is limited to customers|tickets; ReportRequest checks the export-* gates.
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');

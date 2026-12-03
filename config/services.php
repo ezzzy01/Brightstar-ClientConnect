@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // Local AI on Ollama (Stage 8). See App\Services\LocalAi.
+    'ollama' => [
+        'enabled' => (bool) env('AI_ENABLED', false),
+        'url' => env('OLLAMA_URL', 'http://host.docker.internal:11434'),
+        'model' => env('OLLAMA_MODEL', 'qwen3:8b'),
+        'timeout' => (int) env('OLLAMA_TIMEOUT', 90),
+    ],
+
 ];

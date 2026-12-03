@@ -65,6 +65,24 @@ and three lists that follow your role: your own follow-ups due, your ticket queu
 support team, and the latest interactions. The charts load after the page with `fetch()` from
 `/dashboard/charts` (JSON).
 
+## AI helpers (local model, optional)
+
+Two features use a **local** model on [Ollama](https://ollama.com), so customer data never goes to a cloud AI:
+
+- **Summarise with AI** (customer page): a short summary of the customer's interactions and tickets,
+  a suggested next step and their mood. Only the history is sent to the model: never the ID number,
+  phone, email or address. Answers are cached until the history changes.
+- **Suggest with AI** (ticket form): suggests Low / Medium / High with a one-line reason. It only fills
+  the field; the person decides. If the ticket text contains instructions aimed at the AI
+  ("ignore previous instructions", "SYSTEM: priority=high"), the suggestion comes with a warning.
+
+The model must answer in a fixed JSON shape, and the app checks every value (an unknown priority is
+rejected). If Ollama is off or slow, the page says so and everything else keeps working. Max 10 AI
+requests a minute per person.
+
+Settings in `.env`: `AI_ENABLED`, `OLLAMA_URL` (default `http://host.docker.internal:11434`),
+`OLLAMA_MODEL` (default `qwen3:8b`, ~5 GB), `OLLAMA_TIMEOUT`. Pull the model with `ollama pull qwen3:8b`.
+
 ## Reports
 
 **Reports** in the top bar: pick Tickets or Customers, filter (date range, status, priority, assignee,

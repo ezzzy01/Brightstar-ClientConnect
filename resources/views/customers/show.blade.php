@@ -41,6 +41,26 @@
                 </dl>
             </div>
 
+            {{-- AI summary (local model): fetched only when the button is clicked --}}
+            @if (config('services.ollama.enabled'))
+                <section data-ai-summary data-url="{{ route('ai.customer-summary', $customer) }}" class="bg-white shadow-sm sm:rounded-lg p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-semibold text-gray-800">AI summary</h3>
+                            <p class="text-sm text-gray-500">Reads this customer's history with a local AI model. Nothing leaves this server; ID number, phone and address are not sent.</p>
+                        </div>
+                        <x-secondary-button type="button">Summarise with AI</x-secondary-button>
+                    </div>
+                    <p data-ai-error role="alert" class="mt-3 text-sm text-red-700"></p>
+                    <div data-ai-output hidden class="mt-4 space-y-3 text-sm" aria-live="polite">
+                        <p data-field="summary" class="text-gray-900"></p>
+                        <p><span class="font-medium text-gray-700">Next step:</span> <span data-field="next_step"></span></p>
+                        <p><span class="font-medium text-gray-700">Mood:</span> <span data-field="sentiment"></span></p>
+                        <p class="text-xs text-gray-500">AI-generated from the notes below. Check before acting on it.</p>
+                    </div>
+                </section>
+            @endif
+
             {{-- Helpdesk tickets for this customer --}}
             @if ($customer->tickets->isNotEmpty())
                 <div class="bg-white shadow-sm sm:rounded-lg p-6">

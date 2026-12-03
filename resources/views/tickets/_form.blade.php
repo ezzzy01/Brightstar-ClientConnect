@@ -44,6 +44,12 @@
             @endforeach
         </select>
         <x-input-error :messages="$errors->get('priority')" class="mt-2" />
+        @if (config('services.ollama.enabled'))
+            <div data-ai-priority data-url="{{ route('ai.suggest-priority') }}" class="mt-2">
+                <button type="button" class="text-sm font-medium text-indigo-700 hover:underline disabled:opacity-50">Suggest with AI</button>
+                <p data-ai-note class="mt-1 text-sm text-gray-600" aria-live="polite"></p>
+            </div>
+        @endif
     </div>
 
     @can('update', $ticket->exists ? $ticket : App\Models\Ticket::class)
