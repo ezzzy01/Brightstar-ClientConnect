@@ -57,8 +57,9 @@ class DashboardTest extends TestCase
         Interaction::factory()->create(['type' => 'call', 'occurred_at' => now()]);
         Interaction::factory()->create(['type' => 'email', 'occurred_at' => now()->subWeeks(2)]);
         Interaction::factory()->create(['type' => 'meeting', 'occurred_at' => now()->subWeeks(20)]); // outside 12 weeks
-        Ticket::factory()->create(['priority' => 'high']);
-        Ticket::factory()->status(TicketStatus::Closed)->create(['priority' => 'high']);
+        Ticket::factory()->create(['priority' => 'high']);                               // open
+        Ticket::factory()->status(TicketStatus::InProgress)->create(['priority' => 'low']);
+        Ticket::factory()->status(TicketStatus::Closed)->create(['priority' => 'high']); // not active
 
         $json = $this->actingAs(User::factory()->create())->getJson('/dashboard/charts')->assertOk()->json();
 
@@ -67,8 +68,28 @@ class DashboardTest extends TestCase
         $this->assertSame(2, $weekly['call']['data'][11]);   // this week
         $this->assertSame(1, $weekly['email']['data'][9]);   // two weeks ago
         $this->assertSame(0, array_sum($weekly['meeting']['data']));
-        $this->assertSame(['High', 'Medium', 'Low'], $json['activeTicketsByPriority']['labels']);
-        $this->assertSame([1, 0, 0], $json['activeTicketsByPriority']['data']); // closed one not counted
+        $byStatus = $json['activeTicketsByStatus'];
+        $priorities = collect($byStatus['series'])->keyBy('key');
+        $this->assertSame(['Open', 'In progress'], $byStatus['labels']);
+        $this->assertSame(['high', 'medium', 'low'], $priorities->keys()->all()); // High first
+        $this->assertSame([1, 0], $priorities['high']['data']);                  // the closed one isn't counted
+        $this->assertSame([0, 0], $priorities['medium']['data']);
+        $this->assertSame([0, 1], $priorities['low']['data']);
+    }
+
+    public function test_tiles_split_tickets_by_status_and_follow_ups_by_date(): void
+    {
+        Ticket::factory(2)->create();                                 // open
+        Ticket::factory()->status(TicketStatus::InProgress)->create();
+        Ticket::factory()->status(TicketStatus::Resolved)->create(); // not active
+        Interaction::factory()->followUp(-2)->create();              // overdue
+        Interaction::factory()->followUp(0)->create();               // due today
+        Interaction::factory()->followUp(5)->create();               // pending, not due yet
+
+        $this->actingAs(User::factory()->create())->get('/dashboard')
+            ->assertSee('2 open · 1 in progress')
+            ->assertSee('Pending follow-ups')
+            ->assertSee('1 overdue · 1 due today');
     }
 
     public function test_chart_data_needs_an_approved_login(): void

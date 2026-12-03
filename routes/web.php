@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AiController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DevTools\MailpitGateController;
 use App\Http\Controllers\InteractionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
@@ -70,7 +71,7 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
 });
 
 // Sign-in page for the Mailpit test inbox on :8025 (see MailpitGateController). 404 without MAILPIT_PASSWORD.
-Route::prefix('_gate')->controller(\App\Http\Controllers\DevTools\MailpitGateController::class)->group(function () {
+Route::prefix('_gate')->controller(MailpitGateController::class)->group(function () {
     Route::get('check', 'check');
     Route::get('login', 'showLogin');
     Route::post('login', 'login')->middleware('throttle:20,1');

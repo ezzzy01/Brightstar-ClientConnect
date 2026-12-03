@@ -30,12 +30,20 @@ class CustomerRequest extends FormRequest
     {
         // On edit, the route has a {customer}; ignore that row in the unique checks,
         // otherwise saving a customer without changing the email would fail.
-        $customerId = $this->route('customer')?->id;
+        $customer = $this->route('customer');
+        $customerId = $customer?->id;
+
+        // A saved IC number can only be changed by an admin (gate view-sensitive-data). For anyone
+        // else the field is excluded from the validated data, so even a hand-made request can't
+        // change it. Staff can still fill it in when the customer doesn't have one yet.
+        $idNumberLocked = filled($customer?->id_number) && $this->user()->cannot('view-sensitive-data');
 
         return [
             'name' => ['required', 'string', 'max:150'],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('customers')->ignore($customerId)],
-            'id_number' => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9-]+$/', Rule::unique('customers')->ignore($customerId)],
+            'id_number' => $idNumberLocked
+                ? ['exclude']
+                : ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9-]+$/', Rule::unique('customers')->ignore($customerId)],
             'phone' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9 ()-]{7,20}$/'],
             'address' => ['nullable', 'string', 'max:1000'],
             'notes' => ['nullable', 'string', 'max:5000'],

@@ -47,7 +47,7 @@ services:
       - "127.0.0.1:5173:5173"      # Vite dev server (CSS/JS hot reload)
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.34.1   # a fixed version, so every machine runs the same Mailpit
     container_name: clientconnect-mailpit
     # No port of its own: the inbox page is only reachable through mailpit-gate (sign-in page).
     # Laravel sends emails to mailpit:1025 inside Docker.

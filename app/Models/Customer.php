@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Services\CustomerInsights;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 // Only these columns can be filled from a form. 'created_by' is set by the
 // controller from the logged-in user, never from the request.
 #[Fillable(['name', 'email', 'id_number', 'phone', 'address', 'notes'])]
+// Never part of toArray() or JSON, so an API response or a log line can't leak an IC number by accident.
+#[Hidden(['id_number'])]
 class Customer extends Model
 {
     /** @use HasFactory<CustomerFactory> */
@@ -38,7 +42,7 @@ class Customer extends Model
     protected static function booted(): void
     {
         // Don't keep an AI summary of a customer who no longer exists.
-        static::deleted(fn (Customer $customer) => \App\Services\CustomerInsights::forget($customer->id));
+        static::deleted(fn (Customer $customer) => CustomerInsights::forget($customer->id));
     }
 
     /** A customer's helpdesk tickets, newest first. */
@@ -48,8 +52,28 @@ class Customer extends Model
     }
 
     /**
+     * The ID number as non-admins see it: the last 4 letters or digits, the rest as dots, dashes
+     * kept so it still reads as an IC (900101-14-5678 -> ••••••-••-5678). At least half is always
+     * hidden, so a short number never shows 4 of its 6 characters.
+     */
+    public function maskedIdNumber(): ?string
+    {
+        if (blank($this->id_number)) {
+            return null;
+        }
+
+        $characters = preg_match_all('/[A-Za-z0-9]/', $this->id_number);
+        $toHide = max($characters - 4, (int) ceil($characters / 2));
+
+        return preg_replace_callback('/[A-Za-z0-9]/', function (array $match) use (&$toHide) {
+            return $toHide-- > 0 ? '•' : $match[0];
+        }, $this->id_number);
+    }
+
+    /**
      * Local scope: Customer::search('ali')->get()
-     * Matches name, email, phone or ID number. An empty search returns everything.
+     * Matches part of a name, email or phone, and an ID number only in full.
+     * An empty search returns everything.
      */
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
@@ -59,14 +83,22 @@ class Customer extends Model
             return $query;
         }
 
+        // An IC number matches only in full: a partial search like "921216" would list everyone
+        // born on that day, and repeated searches could rebuild a number digit by digit.
+        // Typed without dashes, "900101145678" also finds "900101-14-5678".
+        $idNumbers = [$term];
+        if (preg_match('/^(\d{6})(\d{2})(\d{4})$/', $term, $m)) {
+            $idNumbers[] = "{$m[1]}-{$m[2]}-{$m[3]}";
+        }
+
         // Grouped in one where(...) so it becomes: WHERE (name LIKE ? OR email LIKE ? ...)
         // The ? placeholders mean the search text is never pasted into the SQL (no SQL injection).
-        return $query->where(function (Builder $q) use ($term) {
+        return $query->where(function (Builder $q) use ($term, $idNumbers) {
             $like = '%'.$term.'%';
             $q->where('name', 'like', $like)
                 ->orWhere('email', 'like', $like)
                 ->orWhere('phone', 'like', $like)
-                ->orWhere('id_number', 'like', $like);
+                ->orWhereIn('id_number', $idNumbers);
         });
     }
 }

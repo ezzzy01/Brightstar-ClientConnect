@@ -25,7 +25,10 @@ class DashboardController extends Controller
         $user = $request->user();
         $isSupport = $user->hasRole(Role::Support);
 
-        $activeTickets = Ticket::active();
+        // One GROUP BY query for both active statuses, e.g. ['open' => 16, 'in_progress' => 14].
+        $activeByStatus = Ticket::active()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $followUpsDue = Interaction::followUpDue()->count(); // due today or earlier
+        $overdue = Interaction::overdue()->count();          // due yesterday or earlier
         $interactionsThisWeek = Interaction::where('occurred_at', '>=', now()->startOfWeek())->count();
         $interactionsLastWeek = Interaction::whereBetween('occurred_at', [now()->subWeek()->startOfWeek(), now()->subWeek()->endOfWeek()])->count();
 
@@ -33,10 +36,12 @@ class DashboardController extends Controller
             'stats' => [
                 'customers' => Customer::count(),
                 'newCustomers' => Customer::where('created_at', '>=', now()->startOfMonth())->count(),
-                'activeTickets' => (clone $activeTickets)->count(),
-                'highPriority' => (clone $activeTickets)->where('priority', TicketPriority::High)->count(),
-                'followUpsDue' => Interaction::followUpDue()->count(),
-                'overdue' => Interaction::pendingFollowUp()->whereDate('follow_up_on', '<', today())->count(),
+                'activeTickets' => (int) $activeByStatus->sum(),
+                'openTickets' => (int) ($activeByStatus[TicketStatus::Open->value] ?? 0),
+                'inProgressTickets' => (int) ($activeByStatus[TicketStatus::InProgress->value] ?? 0),
+                'pendingFollowUps' => Interaction::pendingFollowUp()->count(),
+                'overdue' => $overdue,
+                'dueToday' => $followUpsDue - $overdue,
                 'interactionsThisWeek' => $interactionsThisWeek,
                 'interactionsLastWeek' => $interactionsLastWeek,
             ],
@@ -74,9 +79,13 @@ class DashboardController extends Controller
                 fn ($i) => $i->occurred_at->copy()->startOfWeek()->toDateString(),
             ]);
 
-        $activeByPriority = Ticket::active()
-            ->selectRaw('priority, count(*) as total')->groupBy('priority')
-            ->pluck('total', 'priority');
+        // Active tickets by status, split by priority, in one GROUP BY query:
+        // ['open.high' => 5, 'open.medium' => 7, 'in_progress.low' => 2, ...]
+        $active = Ticket::active()
+            ->selectRaw('status, priority, count(*) as total')->groupBy('status', 'priority')
+            ->toBase()->get()
+            ->mapWithKeys(fn ($row) => ["{$row->status}.{$row->priority}" => (int) $row->total]);
+        $statuses = TicketStatus::active();
 
         return response()->json([
             'interactionsPerWeek' => [
@@ -89,9 +98,14 @@ class DashboardController extends Controller
                         : 0)->all(),
                 ])->all(),
             ],
-            'activeTicketsByPriority' => [
-                'labels' => collect(TicketPriority::cases())->reverse()->map->label()->values()->all(),
-                'data' => collect(TicketPriority::cases())->reverse()->map(fn ($p) => (int) ($activeByPriority[$p->value] ?? 0))->values()->all(),
+            'activeTicketsByStatus' => [
+                'labels' => array_map(fn (TicketStatus $status) => $status->label(), $statuses),
+                // High first, so the urgent part of every bar starts at the baseline.
+                'series' => collect(TicketPriority::cases())->reverse()->values()->map(fn (TicketPriority $priority) => [
+                    'key' => $priority->value,
+                    'label' => $priority->label(),
+                    'data' => array_map(fn (TicketStatus $status) => $active["{$status->value}.{$priority->value}"] ?? 0, $statuses),
+                ])->all(),
             ],
         ]);
     }

@@ -20,8 +20,15 @@
 
     <div>
         <x-input-label for="id_number" value="ID number (MyKad / passport)" />
-        <x-text-input id="id_number" name="id_number" class="mt-1 block w-full" :value="old('id_number', $customer->id_number)" maxlength="20" placeholder="900101-14-5678" />
-        <x-input-error :messages="$errors->get('id_number')" class="mt-2" />
+        @if ($customer->id_number && auth()->user()->cannot('view-sensitive-data'))
+            {{-- A saved IC number is shown in full and changed by admins only. A disabled field is not
+                 sent with the form, and CustomerRequest drops id_number for non-admins anyway. --}}
+            <x-text-input id="id_number" class="mt-1 block w-full tabular-nums" :value="$customer->maskedIdNumber()" disabled aria-describedby="id_number_note" />
+            <p id="id_number_note" class="mt-2 text-xs text-muted">Only an admin can see or change the full ID number.</p>
+        @else
+            <x-text-input id="id_number" name="id_number" class="mt-1 block w-full" :value="old('id_number', $customer->id_number)" maxlength="20" placeholder="900101-14-5678" />
+            <x-input-error :messages="$errors->get('id_number')" class="mt-2" />
+        @endif
     </div>
 
     <div class="sm:col-span-2">

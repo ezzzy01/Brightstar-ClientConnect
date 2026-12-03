@@ -1,5 +1,7 @@
 # ClientConnect CRM
 
+[![Tests](https://github.com/ezzzy01/Brightstar-ClientConnect/actions/workflows/tests.yml/badge.svg)](https://github.com/ezzzy01/Brightstar-ClientConnect/actions/workflows/tests.yml)
+
 A customer relationship manager for a computer retailer, built with **Laravel 13**, **MySQL 8.4**
 and **Tailwind CSS**. Staff keep customer records, log calls, emails, meetings and WhatsApp
 messages, run a helpdesk ticket queue, download CSV / PDF reports and see a dashboard. An optional
@@ -71,7 +73,8 @@ verify their email and then wait for an admin to approve them and choose their r
 ![Sign-in page](docs/screenshots/login.png)
 
 **Customers**: add, edit, view and delete customers (name, email, ID number, phone, address,
-notes). Search by name, email, phone or ID number, sort, paginate. Each list row shows the last contact.
+notes). Search by name, email, phone or a full ID number, sort, paginate. Each list row shows the last contact.
+ID numbers are masked for everyone except admins (`••••••-••-5678`).
 
 **Interactions**: log a phone call, email, meeting or WhatsApp message on a customer, with date,
 notes and an optional follow-up date. The customer page shows the history as a timeline. The
@@ -92,9 +95,10 @@ search, customers with active tickets / never contacted), a summary and a previe
 
 ![Reports](docs/screenshots/reports.png)
 
-**Dashboard**: totals (customers, active tickets, follow-ups due, interactions this week), two charts
-(interactions per week by type, active tickets by priority) each with a table view, and lists that
-follow your role: your own follow-ups, your ticket queue if you're on the support team, the latest interactions.
+**Dashboard**: totals (customers; active tickets, split into open and in progress; pending follow-ups,
+with how many are overdue or due today; interactions this week), two charts (interactions per week by
+type; active tickets by status, split by priority), each with a table view, and lists that follow your
+role: your own follow-ups, your ticket queue if you're on the support team, the latest interactions.
 
 **User management** (admins): approve sign-ups, change roles, revoke access, delete accounts.
 
@@ -109,6 +113,7 @@ Rules live in `app/Policies` and `app/Providers/AppServiceProvider.php`. Anythin
 |---|---|---|---|
 | View customers, interactions, tickets | ✓ | ✓ | ✓ |
 | Add / edit customers, log interactions, report tickets | ✓ | ✓ | ✓ |
+| See a customer's full ID number, or change one once saved | ✓ | last 4 only | last 4 only |
 | Edit, delete or tick off the follow-up of an interaction | ✓ | own only | own only |
 | Change a ticket's status, priority or assignee | ✓ | ✓ | ✗ |
 | Be assigned a ticket | ✓ | ✓ | ✗ |
@@ -213,7 +218,11 @@ A few decisions, and why:
   by the controller from the logged-in user or the URL, so a form can't fake who did something.
 - **Indexes** on what the screens filter and sort by: customer name and phone; `(customer_id, occurred_at)`
   for the timeline; `(status, priority)` and `(assigned_to, status)` for tickets; follow-up dates.
-- **Eager loading** on every list (`with(...)`), with a test that checks the query count doesn't grow with the rows.
+- **Eager loading** on every list (`with(...)`), with a test that checks the query count doesn't grow with
+  the rows. The test suite also runs Eloquent **strict mode**, so a lazy load in a loop fails the tests.
+- **Date filters as plain ranges** (`follow_up_on < tomorrow`), not `whereDate()`, which wraps the column in
+  `DATE()` and stops MySQL using its index. `EXPLAIN` on the follow-ups query: a full scan of all 199 rows
+  before, an index range reading 6 rows after.
 - **Charts load after the page** with `fetch()` from a JSON endpoint, so the numbers and lists appear at once.
   The chart colours were checked for colour-blind readers.
 
@@ -225,6 +234,15 @@ A few decisions, and why:
 - Email verification plus admin approval before anyone sees customer data.
 - CSV export escapes cells that start with `=`, `+`, `-` or `@`, so Excel never runs them as formulas.
 - Customer reports (bulk ID numbers) are admin-only.
+- ID numbers (MyKad numbers contain a date of birth): admins see them in full, Support and Staff see the
+  last 4. Only an admin can change a saved one (the server drops the field for anyone else, even from a
+  hand-made request), the search matches an ID number only in full, and the model hides `id_number`
+  from JSON.
+- Security headers on every response (`app/Http/Middleware/SecurityHeaders.php`): `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and a
+  `Permissions-Policy` that refuses the camera, microphone and location.
+- No raw `{!! !!}` output in any view; the JavaScript inserts text with `textContent`, never `innerHTML`.
+- `composer audit` and `npm audit` report no known vulnerabilities (checked 4 Dec 2026).
 - AI: data minimisation in prompts, structured output that is validated, a prompt-injection warning,
   rate limiting, and a locked-down bridge to Ollama.
 
@@ -234,10 +252,13 @@ A few decisions, and why:
 docker compose exec app php artisan test
 ```
 
-100+ feature tests cover authentication and approval, every permission rule (including the 403 cases),
-customer / interaction / ticket CRUD and filters, reports (CSV content, filters, formula escaping, PDF),
-dashboard data, and the AI features. The AI tests use `Http::fake()` in place of Ollama, so they
-run without a model.
+117 feature tests cover authentication and approval, every permission rule (including the 403 cases),
+ID-number masking, customer / interaction / ticket CRUD and filters, reports (CSV content, filters,
+formula escaping, PDF), dashboard data, security headers and the AI features. The AI tests use
+`Http::fake()` in place of Ollama, so they run without a model.
+
+GitHub Actions runs Pint (Laravel's code style) and the whole test suite on every push
+(`.github/workflows/tests.yml`); the badge at the top shows the result.
 
 ## Useful commands
 
@@ -247,8 +268,9 @@ docker compose down                                     # stop (data kept)
 docker compose down -v                                  # stop and delete the database
 docker compose exec app php artisan migrate:fresh --seed  # fresh demo data
 docker compose exec app php artisan test                # run the tests
+docker compose exec app vendor/bin/pint                 # fix code style
 docker compose logs -f app                              # watch the app's log
 ```
 
-`CLAUDE.md` and `AGENTS.md` are the AI-coding guidelines that ship with new Laravel projects. This
-project runs PHP in Docker instead of installing it as they suggest.
+`AGENTS.md` is the project guide for AI coding agents and new developers: how to run and test the app,
+where things are, the conventions and the sensitive-data rules. `CLAUDE.md` points to it.

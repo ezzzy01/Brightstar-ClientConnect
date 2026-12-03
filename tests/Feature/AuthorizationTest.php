@@ -3,11 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Enums\TicketPriority;
+use App\Enums\TicketStatus;
 use App\Models\Customer;
 use App\Models\Interaction;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Notifications\AccountApproved;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -37,7 +40,7 @@ class AuthorizationTest extends TestCase
         $user = User::firstWhere('email', 'new@example.com');
 
         // Step 1: email not verified yet -> "check your inbox" page
-        Notification::assertSentTo($user, \Illuminate\Auth\Notifications\VerifyEmail::class);
+        Notification::assertSentTo($user, VerifyEmail::class);
         $this->get('/customers')->assertRedirect('/verify-email');
 
         // Step 2: verified, but not approved -> waiting page
@@ -206,9 +209,9 @@ class AuthorizationTest extends TestCase
         ]);
 
         $ticket = Ticket::first();
-        $this->assertSame(\App\Enums\TicketStatus::Open, $ticket->status);
+        $this->assertSame(TicketStatus::Open, $ticket->status);
         $this->assertNull($ticket->assigned_to);
-        $this->assertSame(\App\Enums\TicketPriority::High, $ticket->priority); // reporters may set urgency
+        $this->assertSame(TicketPriority::High, $ticket->priority); // reporters may set urgency
     }
 
     public function test_tickets_can_only_be_assigned_to_support_or_admin(): void

@@ -15,7 +15,7 @@
             {{-- Search: a normal GET form, so the search is in the URL (?q=ali) and can be bookmarked --}}
             <form method="GET" action="{{ route('customers.index') }}" class="flex flex-wrap gap-2">
                 <label for="q" class="sr-only">Search customers</label>
-                <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Search name, email, phone or ID number"
+                <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Search name, email, phone or full ID number"
                        class="flex-1 min-w-[16rem] field">
                 <label for="sort" class="sr-only">Sort</label>
                 <select id="sort" name="sort" class="field">
@@ -47,7 +47,7 @@
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">{{ $customer->phone }}</td>
                                 <td class="px-4 py-3">{{ $customer->email ?? '—' }}</td>
-                                <td class="px-4 py-3 whitespace-nowrap">{{ $customer->id_number ?? '—' }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap"><x-id-number :customer="$customer" /></td>
                                 <td class="px-4 py-3 whitespace-nowrap text-muted">
                                     {{ $customer->interactions_max_occurred_at ? \Illuminate\Support\Carbon::parse($customer->interactions_max_occurred_at)->diffForHumans() : 'Never' }}
                                 </td>

@@ -39,7 +39,7 @@ class CustomerTest extends TestCase
             ->assertSee('Ahmad Faizal');
     }
 
-    public function test_search_matches_name_phone_and_id_number(): void
+    public function test_search_matches_name_phone_and_full_id_number(): void
     {
         Customer::factory()->create(['name' => 'Ahmad Faizal', 'phone' => '011-1111 1111', 'id_number' => '111111-11-1111']);
         Customer::factory()->create(['name' => 'Tan Mei Ling', 'phone' => '019-9999 9999', 'id_number' => '999999-99-9999']);
@@ -47,7 +47,8 @@ class CustomerTest extends TestCase
 
         $this->actingAs($user)->get('/customers?q=faizal')->assertSee('Ahmad Faizal')->assertDontSee('Tan Mei Ling');
         $this->actingAs($user)->get('/customers?q=019-9999')->assertSee('Tan Mei Ling')->assertDontSee('Ahmad Faizal');
-        $this->actingAs($user)->get('/customers?q=111111-11')->assertSee('Ahmad Faizal')->assertDontSee('Tan Mei Ling');
+        $this->actingAs($user)->get('/customers?q=111111-11-1111')->assertSee('Ahmad Faizal')->assertDontSee('Tan Mei Ling');
+        $this->actingAs($user)->get('/customers?q=111111-11')->assertDontSee('Ahmad Faizal'); // part of an IC finds nobody
     }
 
     public function test_user_can_add_a_customer(): void

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsApproved;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,8 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Short name for routes: ->middleware('approved')
         $middleware->alias([
-            'approved' => \App\Http\Middleware\EnsureUserIsApproved::class,
+            'approved' => EnsureUserIsApproved::class,
         ]);
+
+        // Every response (pages, JSON, downloads, error pages) gets the browser security headers.
+        $middleware->append(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

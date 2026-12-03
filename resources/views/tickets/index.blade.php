@@ -71,7 +71,7 @@
                                 <td class="px-4 py-3 font-medium"><a href="{{ route('tickets.show', $ticket) }}" class="text-brand-text hover:underline">{{ $ticket->title }}</a></td>
                                 <td class="px-4 py-3">{{ $ticket->customer->name }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap">@include('tickets._badges')</td>
-                                <td class="px-4 py-3 whitespace-nowrap">{!! $ticket->assignee ? e($ticket->assignee->name) : '<span class="text-faint">Unassigned</span>' !!}</td>
+                                <td class="px-4 py-3 whitespace-nowrap">@if ($ticket->assignee){{ $ticket->assignee->name }}@else<span class="text-faint">Unassigned</span>@endif</td>
                                 <td class="px-4 py-3 whitespace-nowrap text-muted">{{ $ticket->created_at->diffForHumans() }}</td>
                             </tr>
                         @empty

@@ -1,0 +1,49 @@
+# Runs on every push and pull request: code style, then the whole test suite.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+# The job only reads the code: its GitHub token gets no write access.
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: PHP 8.4 with the extensions the app needs
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd, zip, pdo_sqlite, sqlite3, mbstring
+          coverage: none
+
+      - name: Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install PHP packages
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Build the front end (the Blade pages need Vite's manifest)
+        run: |
+          npm ci
+          npm run build
+
+      - name: App key
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Tests (SQLite in memory, see phpunit.xml)
+        run: php artisan test

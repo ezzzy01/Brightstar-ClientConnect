@@ -26,8 +26,8 @@
                 @php($tiles = [
                     // [label, number, note, link, does the note need attention?]
                     ['Customers', $stats['customers'], "+{$stats['newCustomers']} this month", route('customers.index'), false],
-                    ['Active tickets', $stats['activeTickets'], "{$stats['highPriority']} high priority", route('tickets.index'), $stats['highPriority'] > 0],
-                    ['Follow-ups due', $stats['followUpsDue'], "{$stats['overdue']} overdue", route('interactions.index', ['follow_up' => 'due']), $stats['overdue'] > 0],
+                    ['Active tickets', $stats['activeTickets'], "{$stats['openTickets']} open · {$stats['inProgressTickets']} in progress", route('tickets.index'), false],
+                    ['Pending follow-ups', $stats['pendingFollowUps'], "{$stats['overdue']} overdue · {$stats['dueToday']} due today", route('interactions.index', ['follow_up' => 'pending']), $stats['overdue'] > 0],
                     ['Interactions this week', $stats['interactionsThisWeek'], "{$stats['interactionsLastWeek']} last week", route('interactions.index'), false],
                 ])
                 @foreach ($tiles as [$label, $value, $note, $href, $attention])
@@ -53,11 +53,11 @@
                 </figure>
 
                 <figure class="card p-6">
-                    <figcaption class="font-semibold text-ink">Active tickets by priority</figcaption>
-                    <div class="mt-4 h-64"><canvas id="chart-priorities" role="img" aria-label="Bar chart of active tickets by priority. The same numbers are in the table below."></canvas></div>
+                    <figcaption class="font-semibold text-ink">Active tickets by status <span class="font-normal text-muted">· by priority</span></figcaption>
+                    <div class="mt-4 h-64"><canvas id="chart-statuses" role="img" aria-label="Stacked bar chart of open and in-progress tickets, split by priority. The same numbers are in the table below."></canvas></div>
                     <details class="mt-3 text-sm text-muted">
                         <summary class="cursor-pointer">View as table</summary>
-                        <table id="table-priorities" class="mt-2 text-xs"></table>
+                        <table id="table-statuses" class="mt-2 text-xs"></table>
                     </details>
                 </figure>
             </section>

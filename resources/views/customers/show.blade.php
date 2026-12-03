@@ -40,7 +40,7 @@
                     <div><dt class="text-muted">Email</dt><dd class="mt-1 font-medium">
                         @if ($customer->email)<a href="mailto:{{ $customer->email }}" class="text-brand-text hover:underline">{{ $customer->email }}</a>@else — @endif
                     </dd></div>
-                    <div><dt class="text-muted">ID number</dt><dd class="mt-1 font-medium">{{ $customer->id_number ?? '—' }}</dd></div>
+                    <div><dt class="text-muted">ID number</dt><dd class="mt-1 font-medium"><x-id-number :customer="$customer" /></dd></div>
                     <div><dt class="text-muted">Added</dt><dd class="mt-1">{{ $customer->created_at->format('j M Y, g:i a') }}@if ($customer->creator) by {{ $customer->creator->name }}@endif</dd></div>
                     <div class="sm:col-span-2"><dt class="text-muted">Address</dt><dd class="mt-1 whitespace-pre-line">{{ $customer->address ?? '—' }}</dd></div>
                     <div class="sm:col-span-2"><dt class="text-muted">Notes</dt><dd class="mt-1 whitespace-pre-line">{{ $customer->notes ?? '—' }}</dd></div>

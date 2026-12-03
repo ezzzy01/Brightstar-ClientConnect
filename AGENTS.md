@@ -1,47 +1,70 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# ClientConnect: guide for AI coding agents and new developers
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+ClientConnect is a small CRM (customers, interactions, helpdesk tickets, reports, a dashboard and an
+optional local AI helper) built with Laravel 13, MySQL 8.4, Blade, Tailwind CSS, Alpine.js and Chart.js.
+Everything runs in Docker: don't install PHP, Composer, MySQL or Node on the host.
 
-## Prerequisites
+## Run it
 
-Verify that PHP and Composer are available:
+- `docker compose up -d`, then open http://localhost:8000. The first start installs packages, creates
+  the app key, migrates and seeds demo data (`docker/app/start.sh`).
+- Demo logins, password `password`: `admin@`, `support@`, `user@` (Staff) and `new@` (waiting for
+  approval), all `@clientconnect.test`.
+- Emails the app sends: Mailpit at http://localhost:8025 (sign in as an admin).
+- Optional AI: Ollama on the host with `qwen3:8b`, `AI_ENABLED=true`, and the `ollama-bridge` Compose
+  profile with `OLLAMA_BRIDGE_KEY` set. Without it the app works and the AI buttons say it's off.
 
-```sh
-php -v
-composer -V
+## Before every commit
+
+```bash
+docker compose exec app php artisan test     # every test must pass (SQLite in memory, a few seconds)
+docker compose exec app vendor/bin/pint      # Laravel code style
 ```
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+GitHub Actions runs `pint --test` and the tests on every push (`.github/workflows/tests.yml`).
+The `node` container runs Vite with hot reload; `npm run build` must keep working.
 
-macOS:
+## Where things are
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
+| What | Where |
+|---|---|
+| Routes | `routes/web.php`, sign-in routes in `routes/auth.php` |
+| Controllers (thin) | `app/Http/Controllers` |
+| Validation and permission per form | `app/Http/Requests`: `authorize()` runs first, then `rules()` |
+| Permissions | `app/Policies` per model; gates in `app/Providers/AppServiceProvider.php` |
+| Middleware | `app/Http/Middleware`: approval check, security headers (registered in `bootstrap/app.php`) |
+| Fixed lists | `app/Enums`: role, interaction type, ticket status and priority, with labels and badge colours |
+| Reports and exports | `app/Reports`, `app/Exports` |
+| Local AI | `app/Services/LocalAi.php`, `CustomerInsights.php`, `TicketTriage.php` |
+| Views and styles | `resources/views` (Blade), colour tokens in `resources/css/app.css` |
+| Front-end scripts | `resources/js`: `dashboard.js` and `ai.js` load only on the pages that use them |
+| Tests | `tests/Feature`, with factory states (`role()`, `pending()`, `status()`, `followUp()`) |
 
-Windows PowerShell:
+## Conventions
 
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
+- Controllers stay thin. A FormRequest authorizes and validates; models hold scopes, casts and events.
+- Every permission is checked on the server (policy, gate or `can:` middleware). `@can` in Blade
+  only hides buttons.
+- A new column needs a migration, and goes in `#[Fillable]` only if a form may set it. `role`,
+  `approved_at`, `created_by` and `user_id` are never fillable.
+- Lists eager-load what they show (`with()`). The test suite runs Eloquent strict mode, so a lazy
+  load in a loop fails the tests.
+- Date filters are plain ranges on the column (`where('col', '<', $day)`), not `whereDate()`, so
+  MySQL can use the index.
+- Options live in the enums (stored as strings), never repeated in views.
+- Blade output uses `{{ }}`; no `{!! !!}`. JavaScript inserts text with `textContent`, never `innerHTML`.
+- AI answers are suggestions: validate them in PHP, label them as AI-generated, and never let the
+  model write to the database.
+- Ask the owner before adding a Composer or npm package.
 
-Linux:
+## Sensitive data
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+- IC numbers (`customers.id_number`) contain a date of birth. Only admins see them in full (gate
+  `view-sensitive-data`, component `<x-id-number>`); everyone else sees the last 4 characters.
+- Only admins change a saved IC number (`CustomerRequest` excludes the field for anyone else), and
+  the customer search matches an IC number only in full.
+- `id_number` is `#[Hidden]`: keep it out of JSON, logs, AI prompts and anything non-admins download.
+- The customer export (every IC number, phone and address) is admin-only (gate `export-customers`).
+- The AI runs locally through Ollama on purpose, so customer data never leaves the server. Don't
+  add calls to cloud AI services.
+- Never commit `.env`, keys or real customer data. Demo data comes from the seeders.

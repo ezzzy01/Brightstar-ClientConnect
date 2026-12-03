@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 // customer_id and user_id are not fillable: the controller sets them from the
 // URL and the logged-in user, so a form can't attach a note to someone else.
@@ -49,7 +50,23 @@ class Interaction extends Model
     /** Pending follow-ups due today or earlier. */
     public function scopeFollowUpDue(Builder $query): Builder
     {
-        return $query->pendingFollowUp()->whereDate('follow_up_on', '<=', today());
+        return $query->pendingFollowUp()->dueBefore(today()->addDay());
+    }
+
+    /** Pending follow-ups whose date has passed (due yesterday or earlier). */
+    public function scopeOverdue(Builder $query): Builder
+    {
+        return $query->pendingFollowUp()->dueBefore(today());
+    }
+
+    /**
+     * follow_up_on before a day, as a plain range on the column. Not whereDate(): that writes
+     * DATE(follow_up_on) in the SQL, and MySQL can't use an index on a column wrapped in a function
+     * (the query isn't "sargable"). The same range also works on the SQLite test database.
+     */
+    public function scopeDueBefore(Builder $query, Carbon $day): Builder
+    {
+        return $query->where('follow_up_on', '<', $day->toDateString());
     }
 
     public function hasPendingFollowUp(): bool

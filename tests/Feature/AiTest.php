@@ -10,6 +10,7 @@ use App\Services\CustomerInsights;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -114,11 +115,11 @@ class AiTest extends TestCase
         $customer = Customer::factory()->create();
         $this->fakeOllama(['summary' => 'S', 'next_step' => 'N', 'sentiment' => 'neutral']);
         $this->actingAs(User::factory()->create())->postJson(route('ai.customer-summary', $customer));
-        $this->assertNotNull(\Illuminate\Support\Facades\Cache::get(CustomerInsights::cacheKey($customer->id)));
+        $this->assertNotNull(Cache::get(CustomerInsights::cacheKey($customer->id)));
 
         $customer->delete();
 
-        $this->assertNull(\Illuminate\Support\Facades\Cache::get(CustomerInsights::cacheKey($customer->id)));
+        $this->assertNull(Cache::get(CustomerInsights::cacheKey($customer->id)));
     }
 
     public function test_priority_suggestion(): void

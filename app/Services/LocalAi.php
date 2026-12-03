@@ -23,7 +23,7 @@ class LocalAi
 
     /**
      * @param  array<string, mixed>  $schema  JSON schema the answer must follow
-     * @return array<string, mixed>  the decoded answer
+     * @return array<string, mixed> the decoded answer
      *
      * @throws AiUnavailable
      */

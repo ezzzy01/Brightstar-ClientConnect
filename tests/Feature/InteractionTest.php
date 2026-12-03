@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\InteractionType;
+use App\Enums\Role;
 use App\Models\Customer;
 use App\Models\Interaction;
 use App\Models\User;
@@ -143,7 +144,7 @@ class InteractionTest extends TestCase
     {
         $interaction = Interaction::factory()->create();
 
-        $this->actingAs(User::factory()->role(\App\Enums\Role::Admin)->create())->delete(route('customers.destroy', $interaction->customer_id));
+        $this->actingAs(User::factory()->role(Role::Admin)->create())->delete(route('customers.destroy', $interaction->customer_id));
 
         $this->assertModelMissing($interaction); // ON DELETE CASCADE did it
     }

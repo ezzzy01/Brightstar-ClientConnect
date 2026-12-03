@@ -5,21 +5,21 @@
 
             @if ($paginator->onFirstPage())
                 <span class="inline-flex items-center px-4 py-2 text-sm font-medium text-muted bg-surface border border-line-strong cursor-not-allowed leading-5 rounded-lg">
-                    {!! __('pagination.previous') !!}
+                    &laquo; {{ __('Previous') }}
                 </span>
             @else
                 <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="inline-flex items-center px-4 py-2 text-sm font-medium text-ink bg-surface border border-line-strong leading-5 rounded-lg hover:text-ink focus:outline-none focus:ring ring-brand/40 focus:border-brand active:bg-tint active:text-ink transition ease-in-out duration-150 hover:bg-tint">
-                    {!! __('pagination.previous') !!}
+                    &laquo; {{ __('Previous') }}
                 </a>
             @endif
 
             @if ($paginator->hasMorePages())
                 <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="inline-flex items-center px-4 py-2 text-sm font-medium text-ink bg-surface border border-line-strong leading-5 rounded-lg hover:text-ink focus:outline-none focus:ring ring-brand/40 focus:border-brand active:bg-tint active:text-ink transition ease-in-out duration-150 hover:bg-tint">
-                    {!! __('pagination.next') !!}
+                    {{ __('Next') }} &raquo;
                 </a>
             @else
                 <span class="inline-flex items-center px-4 py-2 text-sm font-medium text-muted bg-surface border border-line-strong cursor-not-allowed leading-5 rounded-lg">
-                    {!! __('pagination.next') !!}
+                    {{ __('Next') }} &raquo;
                 </span>
             @endif
 
@@ -29,17 +29,17 @@
 
             <div>
                 <p class="text-sm text-ink leading-5">
-                    {!! __('Showing') !!}
+                    {{ __('Showing') }}
                     @if ($paginator->firstItem())
                         <span class="font-medium">{{ $paginator->firstItem() }}</span>
-                        {!! __('to') !!}
+                        {{ __('to') }}
                         <span class="font-medium">{{ $paginator->lastItem() }}</span>
                     @else
                         {{ $paginator->count() }}
                     @endif
-                    {!! __('of') !!}
+                    {{ __('of') }}
                     <span class="font-medium">{{ $paginator->total() }}</span>
-                    {!! __('results') !!}
+                    {{ __('results') }}
                 </p>
             </div>
 

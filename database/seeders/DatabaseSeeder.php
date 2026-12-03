@@ -3,10 +3,10 @@
 namespace Database\Seeders;
 
 use App\Enums\Role;
+use App\Enums\TicketStatus;
 use App\Models\Customer;
 use App\Models\Interaction;
 use App\Models\Ticket;
-use App\Enums\TicketStatus;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 

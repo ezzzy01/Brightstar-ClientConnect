@@ -10,14 +10,26 @@ import { BarController, BarElement, CategoryScale, Chart, Legend, LinearScale, T
 // Only the Chart.js parts we use are bundled (smaller download).
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
-// Categorical slots 1-4 in fixed order, Brightstar blue first. Each mode has its own steps,
-// checked with a colour-blindness validator against that mode's card colour:
+// Interaction types: categorical slots 1-4 in fixed order, Brightstar blue first. Each mode has
+// its own steps, checked with a colour-blindness validator against that mode's card colour:
 //   light: worst adjacent pair ΔE 11.8 (legend + table view cover the < 3:1 contrast slots)
 //   dark:  worst adjacent pair ΔE 11.1, every slot >= 3:1 on #17181a
 // Colour follows the interaction type, never its rank, and matches the badges on every page.
+//
+// Ticket priorities: the same red / amber / grey as the priority badges, because priority means
+// urgency. Same validator, every pair compared (stacked segments touch each other):
+//   light: worst pair ΔE 11.9 colour-blind, 19.7 normal vision; amber is under 3:1 on white,
+//          so the legend, the bar totals and the table view carry the numbers
+//   dark:  worst pair ΔE 9.3 colour-blind, 19.7 normal vision; every segment >= 3:1 on #17181a
 const PALETTES = {
-    light: { call: '#1b75bc', email: '#f47230', meeting: '#00b894', whatsapp: '#f2a600' },
-    dark: { call: '#4a9be0', email: '#e76624', meeting: '#00a888', whatsapp: '#d28e05' },
+    light: {
+        types: { call: '#1b75bc', email: '#f47230', meeting: '#00b894', whatsapp: '#f2a600' },
+        priorities: { high: '#da3f3f', medium: '#e89d00', low: '#8b929a' },
+    },
+    dark: {
+        types: { call: '#4a9be0', email: '#e76624', meeting: '#00a888', whatsapp: '#d28e05' },
+        priorities: { high: '#e5534b', medium: '#fbb315', low: '#7b828a' },
+    },
 };
 
 // Dark only when the page allows it (html.theme-auto) and the computer is set to dark.
@@ -29,7 +41,7 @@ const isDark = () => darkQuery.matches && document.documentElement.classList.con
 function readTheme() {
     const css = getComputedStyle(document.documentElement);
     const token = (name) => `rgb(${css.getPropertyValue(`--${name}`).trim()})`;
-    return { series: PALETTES[isDark() ? 'dark' : 'light'], text: token('ink'), muted: token('muted'), grid: token('line'), surface: token('surface') };
+    return { ...PALETTES[isDark() ? 'dark' : 'light'], text: token('ink'), muted: token('muted'), grid: token('line'), surface: token('surface') };
 }
 
 let theme = readTheme();
@@ -52,13 +64,18 @@ export async function loadDashboardCharts(root) {
             throw new Error(`Server answered ${response.status}`);
         }
         const data = await response.json();
+        const weekly = data.interactionsPerWeek;
+        const byStatus = data.activeTicketsByStatus;
 
-        drawInteractions(root.querySelector('#chart-interactions'), data.interactionsPerWeek);
-        drawPriorities(root.querySelector('#chart-priorities'), data.activeTicketsByPriority);
-        fillTable(root.querySelector('#table-interactions'), ['Week', ...data.interactionsPerWeek.series.map((s) => s.label)],
-            data.interactionsPerWeek.labels.map((week, i) => [week, ...data.interactionsPerWeek.series.map((s) => s.data[i])]));
-        fillTable(root.querySelector('#table-priorities'), ['Priority', 'Active tickets'],
-            data.activeTicketsByPriority.labels.map((label, i) => [label, data.activeTicketsByPriority.data[i]]));
+        drawInteractions(root.querySelector('#chart-interactions'), weekly);
+        drawStatuses(root.querySelector('#chart-statuses'), byStatus);
+        fillTable(root.querySelector('#table-interactions'), ['Week', ...weekly.series.map((s) => s.label)],
+            weekly.labels.map((week, i) => [week, ...weekly.series.map((s) => s.data[i])]));
+        fillTable(root.querySelector('#table-statuses'), ['Status', ...byStatus.series.map((s) => s.label), 'Total'],
+            byStatus.labels.map((label, i) => {
+                const counts = byStatus.series.map((s) => s.data[i]);
+                return [label, ...counts, counts.reduce((sum, n) => sum + n, 0)];
+            }));
 
         status.remove();
     } catch (error) {
@@ -76,15 +93,14 @@ function drawInteractions(canvas, data) {
         type: 'bar',
         data: {
             labels,
-            datasets: series.map((s, index) => ({
+            datasets: series.map((s) => ({
                 label: s.label,
                 data: s.data,
-                backgroundColor: theme.series[s.key],
+                backgroundColor: theme.types[s.key],
                 borderColor: theme.surface,   // 2px surface gap between stacked segments
                 borderWidth: { top: 2 },
                 borderSkipped: 'bottom',
-                // round only the top of the stack
-                borderRadius: index === series.length - 1 ? { topLeft: 4, topRight: 4 } : 0,
+                borderRadius: 4,              // stacked: Chart.js rounds only the top of each column
                 maxBarThickness: 28,
             })),
         },
@@ -110,49 +126,83 @@ function drawInteractions(canvas, data) {
     drawn.push({ chart, redraw: () => drawInteractions(canvas, data) });
 }
 
-/** Small plugin: writes each bar's value just past its end (direct labels, one series). */
-const valueLabels = {
-    id: 'valueLabels',
+/** Small plugin: writes each bar's total just past the end of its stack (shown series only). */
+const stackTotals = {
+    id: 'stackTotals',
     afterDatasetsDraw(chart) {
-        const { ctx } = chart;
+        const { ctx, scales } = chart;
         ctx.save();
         ctx.fillStyle = theme.text;
         ctx.font = `600 12px ${Chart.defaults.font.family}`;
         ctx.textBaseline = 'middle';
-        chart.getDatasetMeta(0).data.forEach((bar, i) => {
-            ctx.fillText(String(chart.data.datasets[0].data[i]), bar.x + 6, bar.y);
+        chart.data.labels.forEach((_, i) => {
+            const total = chart.data.datasets.reduce((sum, d, di) => sum + (chart.isDatasetVisible(di) ? d.data[i] : 0), 0);
+            ctx.fillText(String(total), scales.x.getPixelForValue(total) + 6, scales.y.getPixelForValue(i));
         });
         ctx.restore();
     },
 };
 
-// One series -> one hue: Brightstar blue.
-function drawPriorities(canvas, input) {
-    const { labels, data } = input;
+// One bar per active status (Open, In progress), split High / Medium / Low.
+function drawStatuses(canvas, input) {
+    const { labels, series } = input;
     Chart.defaults.color = theme.muted;
     const chart = new Chart(canvas, {
         type: 'bar',
-        data: { labels, datasets: [{ label: 'Active tickets', data, backgroundColor: theme.series.call, borderRadius: 4, borderSkipped: 'start', maxBarThickness: 26 }] },
-        plugins: [valueLabels],
+        data: {
+            labels,
+            datasets: series.map((s) => ({
+                label: s.label,
+                data: s.data,
+                backgroundColor: theme.priorities[s.key],
+                borderColor: theme.surface,   // 2px surface gap between segments
+                borderWidth: { right: 2 },
+                borderSkipped: 'start',
+                borderRadius: 4,              // stacked: Chart.js rounds only the end of each bar
+                maxBarThickness: 34,
+            })),
+        },
+        plugins: [stackTotals],
         options: {
-            indexAxis: 'y', // horizontal bars: category names are easy to read
+            indexAxis: 'y', // horizontal bars: status names are easy to read
             responsive: true,
             maintainAspectRatio: false,
             layout: { padding: { right: 28 } },
+            interaction: { mode: 'index', axis: 'y', intersect: false }, // hover anywhere on a bar's row
             scales: {
-                x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: theme.grid }, border: { display: false } },
-                y: { grid: { display: false }, ticks: { color: theme.text } },
+                x: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: theme.grid }, border: { display: false } },
+                y: { stacked: true, grid: { display: false }, ticks: { color: theme.text } },
             },
-            plugins: { legend: { display: false } }, // one series: the card title names it
+            plugins: {
+                legend: { position: 'top', align: 'start', labels: { color: theme.text, boxWidth: 10, boxHeight: 10, useBorderRadius: true, borderRadius: 2 } },
+                tooltip: { callbacks: { footer: (items) => `Total: ${items.reduce((sum, item) => sum + item.parsed.x, 0)}` } },
+            },
         },
     });
-    drawn.push({ chart, redraw: () => drawPriorities(canvas, input) });
+    drawn.push({ chart, redraw: () => drawStatuses(canvas, input) });
 }
 
-/** The same numbers as an HTML table, for screen readers and anyone who prefers numbers. */
+/**
+ * The same numbers as an HTML table, for screen readers and anyone who prefers numbers.
+ * Built with createElement + textContent (never innerHTML), so no value can become HTML.
+ */
 function fillTable(table, headings, rows) {
-    const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    table.innerHTML =
-        `<thead><tr>${headings.map((h) => `<th scope="col" class="px-2 py-1 text-left font-medium">${esc(h)}</th>`).join('')}</tr></thead>` +
-        `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td class="px-2 py-1">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    const row = (cells, tag) => {
+        const tr = document.createElement('tr');
+        cells.forEach((value) => {
+            const cell = document.createElement(tag);
+            cell.className = tag === 'th' ? 'px-2 py-1 text-left font-medium' : 'px-2 py-1';
+            if (tag === 'th') {
+                cell.scope = 'col';
+            }
+            cell.textContent = String(value);
+            tr.append(cell);
+        });
+        return tr;
+    };
+    const head = document.createElement('thead');
+    head.append(row(headings, 'th'));
+    const body = document.createElement('tbody');
+    rows.forEach((r) => body.append(row(r, 'td')));
+    table.replaceChildren(head, body);
 }

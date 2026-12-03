@@ -4,6 +4,7 @@ namespace App\Reports;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * One report = filters + a query + columns. The page preview, the CSV file and
@@ -50,12 +51,16 @@ abstract class Report
         return [];
     }
 
-    /** Shared date-range filter on created_at (inclusive of both days). */
+    /**
+     * Shared date-range filter on created_at, inclusive of both days: from 00:00 on the first day
+     * up to (not including) 00:00 the day after the last. A plain range, not whereDate(), so MySQL
+     * can use an index on the column (whereDate wraps it in DATE(), which an index can't help).
+     */
     protected function applyDateRange(Builder $query, string $column): Builder
     {
         return $query
-            ->when($this->filters['from'] ?? null, fn ($q, $from) => $q->whereDate($column, '>=', $from))
-            ->when($this->filters['to'] ?? null, fn ($q, $to) => $q->whereDate($column, '<=', $to));
+            ->when($this->filters['from'] ?? null, fn ($q, $from) => $q->where($column, '>=', Carbon::parse($from)->startOfDay()))
+            ->when($this->filters['to'] ?? null, fn ($q, $to) => $q->where($column, '<', Carbon::parse($to)->addDay()->startOfDay()));
     }
 
     public function fileName(string $extension): string
