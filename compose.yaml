@@ -47,6 +47,9 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     container_name: clientconnect-mailpit
+    environment:
+      # Login for the inbox page (username:password), from .env. Laravel still sends on port 1025 without one.
+      MP_UI_AUTH: "${MAILPIT_USER:-admin}:${MAILPIT_PASSWORD:?Set MAILPIT_PASSWORD in .env}"
     ports:
       - "127.0.0.1:8025:8025"      # inbox web page: http://localhost:8025 (Laravel sends to port 1025 inside Docker)
 
