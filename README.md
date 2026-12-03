@@ -175,6 +175,12 @@ black sidebar, black uppercase buttons and the blue/red stripe along the top. Ea
   active tickets, users waiting for approval. It stays on screen from 1280 px wide and slides in from a
   menu button on smaller screens. The top bar searches customers and tickets together (press `/`);
   admins can also search by a full ID number.
+- **Every page starts the same way** (`<x-page-header>`): a red-star label or a breadcrumb, the page's
+  one heading, and its buttons. Deleting asks first, in the app's own dialog, and says what goes with
+  it: deleting a customer also deletes their interactions and tickets.
+- **Error pages** (403, 404, 419, 429, 500, 503) have their own layout that needs no session or
+  database, so they still work for someone signed out or while MySQL is down. A 500 page never shows
+  the error itself; that goes to the log.
 - **Design tokens.** Every colour is defined once in `resources/css/app.css` as a CSS variable with a
   light and a dark value. `tailwind.config.js` turns them into classes (`bg-surface`, `text-ink`,
   `bg-brand`, `text-star`, `bg-good-soft` ...), and screens use only those names. Dark mode is the
@@ -186,9 +192,10 @@ black sidebar, black uppercase buttons and the blue/red stripe along the top. Ea
 - **Inter is bundled** in `resources/fonts` (SIL Open Font License): no font CDN, and it works offline.
 - **Charts** have their own light and dark palettes, checked with a colour-blindness validator. They
   read the text and grid colours from the tokens, and redraw when the theme changes while the page is open.
-- **Accessibility check.** Every page was tested at 1440, 768 and 390 px in light and dark:
-  no sideways scrolling, no text under 12 px, and every button, input and link meets the WCAG 2.2
-  minimum target size (24 px, or enough space around it). Each chart also has a table view.
+- **Accessibility check.** Every page was checked at 1440, 1024, 768 and 390 px wide (dark mode
+  changes only colours): no sideways scrolling, no text under 12 px, and every button, input and link
+  meets the WCAG 2.2 minimum target size (24 px, or enough space around it). Each page has one h1 and
+  a browser-tab title (a test checks both). Each chart also has a table view.
 - The PDF report keeps a light print style, with the stripe and logo.
 
 ## How it's built
