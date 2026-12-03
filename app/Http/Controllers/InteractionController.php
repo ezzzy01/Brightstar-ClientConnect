@@ -100,6 +100,8 @@ class InteractionController extends Controller
     /** PATCH /interactions/{interaction}/follow-up  Tick a follow-up as done. */
     public function completeFollowUp(Interaction $interaction): RedirectResponse
     {
+        Gate::authorize('completeFollowUp', $interaction); // author or admin, like edit
+
         if ($interaction->hasPendingFollowUp()) {
             $interaction->forceFill(['follow_up_done_at' => now()])->save();
         }

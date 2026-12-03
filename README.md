@@ -47,7 +47,7 @@ New sign-ups see a **"waiting for approval"** page until an admin approves them 
 |---|---|---|---|
 | View customers, interactions, tickets | ✓ | ✓ | ✓ |
 | Add / edit customers, log interactions, open tickets | ✓ | ✓ | ✓ |
-| Edit or delete an interaction | ✓ | own only | own only |
+| Edit, delete or mark a follow-up done on an interaction | ✓ | own only | own only |
 | Change ticket status, priority, assignee | ✓ | ✓ | ✗ |
 | Be assigned a ticket | ✓ | ✓ | ✗ |
 | Delete customers or tickets | ✓ | ✗ | ✗ |

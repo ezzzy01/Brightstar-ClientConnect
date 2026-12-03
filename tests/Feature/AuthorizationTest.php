@@ -139,6 +139,17 @@ class AuthorizationTest extends TestCase
         $this->assertSame('Original', $note->fresh()->notes);
     }
 
+    public function test_cannot_mark_someone_elses_follow_up_done(): void
+    {
+        $note = Interaction::factory()->followUp(0)->create(['user_id' => $this->as(Role::User)->id]);
+
+        $this->actingAs($this->as(Role::User))->patch(route('interactions.follow-up', $note))->assertForbidden();
+        $this->assertTrue($note->fresh()->hasPendingFollowUp());
+
+        $this->actingAs($this->as(Role::Admin))->patch(route('interactions.follow-up', $note));
+        $this->assertFalse($note->fresh()->hasPendingFollowUp());
+    }
+
     public function test_author_and_admin_can_edit_an_interaction(): void
     {
         $author = $this->as(Role::User);

@@ -21,6 +21,12 @@ class InteractionPolicy
         return $interaction->user_id === $user->id;
     }
 
+    /** Ticking a follow-up as done follows the same rule as editing the note. */
+    public function completeFollowUp(User $user, Interaction $interaction): bool
+    {
+        return $interaction->user_id === $user->id;
+    }
+
     public function delete(User $user, Interaction $interaction): bool
     {
         return $interaction->user_id === $user->id;

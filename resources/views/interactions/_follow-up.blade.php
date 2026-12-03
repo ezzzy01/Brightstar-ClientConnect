@@ -5,11 +5,13 @@
             {{ $interaction->isOverdue() ? 'Overdue' : ($interaction->follow_up_on->isToday() ? 'Due today' : 'Follow up') }}
             · {{ $interaction->follow_up_on->format('j M') }}
         </span>
-        <form method="POST" action="{{ route('interactions.follow-up', $interaction) }}">
-            @csrf
-            @method('PATCH')
-            <button class="text-xs font-medium text-indigo-700 hover:underline">Mark done</button>
-        </form>
+        @can('completeFollowUp', $interaction)
+            <form method="POST" action="{{ route('interactions.follow-up', $interaction) }}">
+                @csrf
+                @method('PATCH')
+                <button class="text-xs font-medium text-indigo-700 hover:underline">Mark done</button>
+            </form>
+        @endcan
     </span>
 @elseif ($interaction->follow_up_done_at)
     <span class="text-xs text-gray-500">✓ Followed up {{ $interaction->follow_up_done_at->format('j M') }}</span>

@@ -95,7 +95,7 @@ class InteractionTest extends TestCase
 
     public function test_follow_up_can_be_marked_done(): void
     {
-        $interaction = Interaction::factory()->followUp(0)->create();
+        $interaction = Interaction::factory()->followUp(0)->create(['user_id' => $this->user->id]);
 
         $this->actingAs($this->user)->patch(route('interactions.follow-up', $interaction));
 
