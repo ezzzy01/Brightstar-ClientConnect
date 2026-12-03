@@ -35,6 +35,12 @@ class Customer extends Model
         return $this->hasMany(Interaction::class)->latest('occurred_at');
     }
 
+    /** A customer's helpdesk tickets, newest first. */
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class)->latest();
+    }
+
     /**
      * Local scope: Customer::search('ali')->get()
      * Matches name, email, phone or ID number. An empty search returns everything.

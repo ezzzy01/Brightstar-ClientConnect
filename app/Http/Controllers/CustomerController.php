@@ -55,7 +55,7 @@ class CustomerController extends Controller
     public function show(Customer $customer): View
     {
         // Load the creator and the timeline (with who logged each entry) up front.
-        $customer->load(['creator', 'interactions.user']);
+        $customer->load(['creator', 'interactions.user', 'tickets']);
 
         return view('customers.show', ['customer' => $customer]);
     }

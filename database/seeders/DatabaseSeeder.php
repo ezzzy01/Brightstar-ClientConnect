@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use App\Enums\Role;
 use App\Models\Customer;
 use App\Models\Interaction;
+use App\Models\Ticket;
+use App\Enums\TicketStatus;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -49,5 +51,15 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
+
+        // 40 helpdesk tickets: most still active, mostly assigned to the support account.
+        $support = User::where('role', Role::Support)->value('id');
+        $statuses = [TicketStatus::Open, TicketStatus::Open, TicketStatus::InProgress, TicketStatus::InProgress, TicketStatus::Resolved, TicketStatus::Closed];
+        Ticket::factory(40)->create(fn () => [
+            'customer_id' => $customers->random()->id,
+            'status' => $statuses[array_rand($statuses)],
+            'assigned_to' => fn () => random_int(1, 5) === 1 ? null : (random_int(1, 3) === 1 ? $staff->random() : $support),
+            'created_by' => $staff->random(),
+        ]);
     }
 }

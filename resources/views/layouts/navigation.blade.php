@@ -21,6 +21,9 @@
                     <x-nav-link :href="route('interactions.index')" :active="request()->routeIs('interactions.*')">
                         {{ __('Interactions') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('tickets.index')" :active="request()->routeIs('tickets.*')">
+                        {{ __('Tickets') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -82,6 +85,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('interactions.index')" :active="request()->routeIs('interactions.*')">
                 {{ __('Interactions') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('tickets.index')" :active="request()->routeIs('tickets.*')">
+                {{ __('Tickets') }}
             </x-responsive-nav-link>
         </div>
 

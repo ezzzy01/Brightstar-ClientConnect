@@ -3,6 +3,7 @@
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\InteractionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
 
 // The CRM has no public home page: send visitors to the dashboard
@@ -25,6 +26,9 @@ Route::middleware('auth')->group(function () {
         ->shallow();
     Route::patch('interactions/{interaction}/follow-up', [InteractionController::class, 'completeFollowUp'])
         ->name('interactions.follow-up');
+
+    Route::resource('tickets', TicketController::class);
+    Route::patch('tickets/{ticket}/quick', [TicketController::class, 'quickUpdate'])->name('tickets.quick-update');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

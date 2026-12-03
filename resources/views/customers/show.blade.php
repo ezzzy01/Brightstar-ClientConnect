@@ -6,6 +6,10 @@
                 <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $customer->name }}</h2>
             </div>
             <div class="flex items-center gap-3">
+                <a href="{{ route('tickets.create', ['customer' => $customer->id]) }}"
+                   class="inline-flex items-center px-4 py-2 bg-gray-800 rounded-md text-xs font-semibold text-white uppercase tracking-widest hover:bg-gray-700">
+                    + New ticket
+                </a>
                 <a href="{{ route('customers.edit', $customer) }}"
                    class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md text-xs font-semibold text-gray-700 uppercase tracking-widest hover:bg-gray-50">
                     Edit
@@ -34,6 +38,22 @@
                     <div class="sm:col-span-2"><dt class="text-gray-500">Notes</dt><dd class="mt-1 whitespace-pre-line">{{ $customer->notes ?? '—' }}</dd></div>
                 </dl>
             </div>
+
+            {{-- Helpdesk tickets for this customer --}}
+            @if ($customer->tickets->isNotEmpty())
+                <div class="bg-white shadow-sm sm:rounded-lg p-6">
+                    <h3 class="font-semibold text-gray-800">Tickets <span class="text-gray-500 font-normal">({{ $customer->tickets->count() }})</span></h3>
+                    <ul class="mt-3 divide-y divide-gray-100 text-sm">
+                        @foreach ($customer->tickets as $ticket)
+                            <li class="flex flex-wrap items-center gap-3 py-2">
+                                <a href="{{ route('tickets.show', $ticket) }}" class="font-medium text-indigo-700 hover:underline">#{{ $ticket->id }} {{ $ticket->title }}</a>
+                                @include('tickets._badges')
+                                <span class="text-gray-500">{{ $ticket->created_at->format('j M Y') }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             {{-- Log a new interaction --}}
             <form method="POST" action="{{ route('customers.interactions.store', $customer) }}" class="bg-white shadow-sm sm:rounded-lg p-6 space-y-4">
