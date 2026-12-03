@@ -1,6 +1,9 @@
 # Optional bridge for Linux, where Ollama listens on 127.0.0.1 only and containers can't reach it.
-# Listens ONLY on Docker's own address (172.17.0.1), so other computers on the network can't use it,
-# and passes requests to Ollama. Not needed on Docker Desktop (Windows/macOS).
+# Locked down to what the app needs:
+#   - listens ONLY on Docker's own address (172.17.0.1), not on your network
+#   - only POST /api/chat, only with the secret X-Bridge-Key header from .env (OLLAMA_BRIDGE_KEY)
+#   - only for the expected host names, so a web page can't reach it through DNS rebinding
+# Everything else gets 403. Not needed on Docker Desktop (Windows/macOS).
 {
 	admin off
 	auto_https off
@@ -8,7 +11,21 @@
 
 http://:11434 {
 	bind 172.17.0.1
-	reverse_proxy 127.0.0.1:11434 {
-		header_up Host 127.0.0.1:11434
+
+	@allowed {
+		method POST
+		path /api/chat
+		host host.docker.internal 172.17.0.1
+		header X-Bridge-Key {$OLLAMA_BRIDGE_KEY}
 	}
+
+	handle @allowed {
+		request_header -X-Bridge-Key
+		request_header -Origin
+		reverse_proxy 127.0.0.1:11434 {
+			header_up Host 127.0.0.1:11434
+		}
+	}
+
+	respond "Forbidden" 403
 }

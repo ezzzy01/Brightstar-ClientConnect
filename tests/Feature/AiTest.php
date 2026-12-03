@@ -48,6 +48,17 @@ class AiTest extends TestCase
             && $r['model'] !== null && $r['stream'] === false && isset($r['format']['properties']['summary']));
     }
 
+    public function test_bridge_key_is_sent_when_configured(): void
+    {
+        config(['services.ollama.bridge_key' => 'test-secret']);
+        $this->fakeOllama(['priority' => 'low', 'reason' => 'Question.']);
+
+        $this->actingAs(User::factory()->create())
+            ->postJson(route('ai.suggest-priority'), ['title' => 'Question', 'description' => 'Do you sell keyboards?']);
+
+        Http::assertSent(fn (Request $r) => $r->hasHeader('X-Bridge-Key', 'test-secret'));
+    }
+
     public function test_prompt_never_contains_ic_number_phone_email_or_address(): void
     {
         $customer = Customer::factory()->create([

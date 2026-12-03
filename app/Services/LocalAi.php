@@ -36,6 +36,7 @@ class LocalAi
         try {
             $response = Http::baseUrl(config('services.ollama.url'))
                 ->timeout(config('services.ollama.timeout'))
+                ->withHeaders(array_filter(['X-Bridge-Key' => config('services.ollama.bridge_key')]))
                 ->post('/api/chat', [
                     'model' => config('services.ollama.model'),
                     'stream' => false,

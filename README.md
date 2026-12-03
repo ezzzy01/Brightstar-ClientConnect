@@ -84,8 +84,9 @@ Settings in `.env`: `AI_ENABLED`, `OLLAMA_URL` (default `http://host.docker.inte
 `OLLAMA_MODEL` (default `qwen3:8b`, ~5 GB), `OLLAMA_TIMEOUT`. Pull the model with `ollama pull qwen3:8b`.
 
 **Linux note:** Ollama listens on `127.0.0.1` only by default, which containers can't reach. Set
-`COMPOSE_PROFILES=ollama-bridge` in `.env` to start a small Caddy container that listens **only on
-Docker's internal address** (`172.17.0.1`) and forwards to Ollama, so nothing is exposed to your network.
+`COMPOSE_PROFILES=ollama-bridge` and a random `OLLAMA_BRIDGE_KEY` in `.env` to start a small Caddy
+container that listens **only on Docker's internal address** (`172.17.0.1`) and forwards just
+`POST /api/chat` with that key to Ollama (everything else gets 403), so nothing is exposed to your network.
 On Docker Desktop (Windows/macOS) this isn't needed.
 
 ## Reports

@@ -41,6 +41,7 @@ return [
         'url' => env('OLLAMA_URL', 'http://host.docker.internal:11434'),
         'model' => env('OLLAMA_MODEL', 'qwen3:8b'),
         'timeout' => (int) env('OLLAMA_TIMEOUT', 90),
+        'bridge_key' => env('OLLAMA_BRIDGE_KEY'), // sent as X-Bridge-Key when using the Linux bridge
     ],
 
 ];

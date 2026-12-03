@@ -56,6 +56,10 @@ services:
     container_name: clientconnect-ollama-bridge
     profiles: ["ollama-bridge"]
     network_mode: host               # needs the host network to reach Ollama on 127.0.0.1
+    environment:
+      OLLAMA_BRIDGE_KEY: ${OLLAMA_BRIDGE_KEY:-}
+    # Refuse to start without a key, so the bridge is never open.
+    command: ["sh", "-c", "test -n \"$$OLLAMA_BRIDGE_KEY\" || { echo 'Set OLLAMA_BRIDGE_KEY in .env'; exit 1; }; exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile"]
     volumes:
       - ./docker/ollama-bridge/Caddyfile:/etc/caddy/Caddyfile:ro
     restart: unless-stopped
