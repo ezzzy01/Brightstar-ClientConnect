@@ -27,16 +27,35 @@ class AuthorizationTest extends TestCase
 
     // --- Approval of new sign-ups ---------------------------------------------------
 
-    public function test_new_sign_up_waits_for_approval(): void
+    public function test_new_sign_up_must_verify_email_then_wait_for_approval(): void
     {
+        Notification::fake();
         $this->post('/register', [
             'name' => 'New Person', 'email' => 'new@example.com',
             'password' => 'password', 'password_confirmation' => 'password',
         ]);
+        $user = User::firstWhere('email', 'new@example.com');
 
-        $this->get('/dashboard')->assertRedirect('/pending');
+        // Step 1: email not verified yet -> "check your inbox" page
+        Notification::assertSentTo($user, \Illuminate\Auth\Notifications\VerifyEmail::class);
+        $this->get('/customers')->assertRedirect('/verify-email');
+
+        // Step 2: verified, but not approved -> waiting page
+        $user->markEmailAsVerified();
+        $this->actingAs($user->fresh());
         $this->get('/customers')->assertRedirect('/pending');
         $this->get('/pending')->assertOk()->assertSee('Waiting for approval');
+    }
+
+    public function test_admin_cannot_approve_an_unverified_email(): void
+    {
+        $stranger = User::factory()->pending()->unverified()->create(['email' => 'boss@brightstar.example']);
+
+        $this->actingAs($this->as(Role::Admin))
+            ->patch(route('admin.users.update', $stranger), ['role' => 'admin', 'access' => 'approve'])
+            ->assertSessionHasErrors('approve');
+
+        $this->assertFalse($stranger->fresh()->isApproved());
     }
 
     public function test_pending_user_cannot_read_customer_data_by_url(): void
@@ -175,6 +194,21 @@ class AuthorizationTest extends TestCase
         $this->actingAs($staff)->patch(route('tickets.quick-update', $ticket), ['status' => 'closed'])->assertForbidden();
         $this->actingAs($staff)->get("/tickets/{$ticket->id}/edit")->assertForbidden();
         $this->assertTrue($ticket->fresh()->status->isActive());
+    }
+
+    public function test_staff_cannot_create_a_closed_or_assigned_ticket(): void
+    {
+        $support = $this->as(Role::Support);
+
+        $this->actingAs($this->as(Role::User))->post('/tickets', [
+            'customer_id' => Customer::factory()->create()->id, 'title' => 'Sneaky', 'description' => 'x',
+            'status' => 'closed', 'priority' => 'high', 'assigned_to' => $support->id,
+        ]);
+
+        $ticket = Ticket::first();
+        $this->assertSame(\App\Enums\TicketStatus::Open, $ticket->status);
+        $this->assertNull($ticket->assigned_to);
+        $this->assertSame(\App\Enums\TicketPriority::High, $ticket->priority); // reporters may set urgency
     }
 
     public function test_tickets_can_only_be_assigned_to_support_or_admin(): void

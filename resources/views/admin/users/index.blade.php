@@ -9,6 +9,7 @@
 
             <section class="bg-white shadow-sm sm:rounded-lg p-6">
                 <h3 class="font-semibold text-gray-800">Waiting for approval <span class="font-normal text-gray-500">({{ $pending->count() }})</span></h3>
+                <x-input-error :messages="$errors->get('approve')" class="mt-2" />
                 @forelse ($pending as $user)
                     <form method="POST" action="{{ route('admin.users.update', $user) }}" class="mt-4 flex flex-wrap items-center gap-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm">
                         @csrf
@@ -17,6 +18,9 @@
                         <div class="flex-1 min-w-[12rem]">
                             <div class="font-medium">{{ $user->name }}</div>
                             <div class="text-gray-600">{{ $user->email }} · signed up {{ $user->created_at->diffForHumans() }}</div>
+                            @unless ($user->hasVerifiedEmail())
+                                <div class="mt-1 text-xs font-medium text-red-700">Email not verified yet: can't be approved</div>
+                            @endunless
                         </div>
                         <label for="role-{{ $user->id }}" class="text-gray-600">Role</label>
                         <select id="role-{{ $user->id }}" name="role" class="{{ $field }}">
@@ -24,7 +28,7 @@
                                 <option value="{{ $role->value }}" @selected($user->role === $role)>{{ $role->label() }}</option>
                             @endforeach
                         </select>
-                        <x-primary-button>Approve</x-primary-button>
+                        <x-primary-button :disabled="! $user->hasVerifiedEmail()" class="disabled:opacity-40">Approve</x-primary-button>
                     </form>
                 @empty
                     <p class="mt-2 text-sm text-gray-500">Nobody is waiting.</p>

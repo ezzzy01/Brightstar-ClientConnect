@@ -15,7 +15,7 @@ Route::redirect('/', '/dashboard');
 // Logged in but not approved yet: the only CRM page they can see.
 Route::get('/pending', function () {
     return auth()->user()->isApproved() ? redirect()->route('dashboard') : view('auth.pending');
-})->middleware('auth')->name('pending');
+})->middleware(['auth', 'verified'])->name('pending');
 
 // Profile pages: also open to users waiting for approval (they can delete their account).
 Route::middleware('auth')->group(function () {

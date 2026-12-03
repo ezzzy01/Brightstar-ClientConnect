@@ -40,8 +40,9 @@ All use the password `password`. Reset everything with `docker compose exec app 
 
 ## Who can do what
 
-New sign-ups see a **"waiting for approval"** page until an admin approves them under **Users**
-(the admin picks their role, and they get an email). Rules live in `app/Policies`; anything not allowed returns **403 Forbidden**.
+New sign-ups first **verify their email** (link sent by email), then see a **"waiting for approval"** page
+until an admin approves them under **Users** (the admin picks their role, and they get an email).
+An unverified address can't be approved. Staff can report tickets, but new tickets always start **Open** and unassigned. Rules live in `app/Policies`; anything not allowed returns **403 Forbidden**.
 
 | Action | Admin | Support | Staff |
 |---|---|---|---|

@@ -42,6 +42,10 @@ class UserController extends Controller
 
         $wasPending = ! $user->isApproved();
 
+        if ($data['access'] === 'approve' && ! $user->hasVerifiedEmail()) {
+            return back()->withErrors(['approve' => "{$user->name} hasn't verified their email yet, so it can't be approved."]);
+        }
+
         // forceFill: role and approved_at are not fillable, so set them on purpose here,
         // in the one place that has already checked the user is an admin.
         $user->forceFill([

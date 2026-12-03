@@ -19,8 +19,12 @@ class TicketPolicy
         return true;
     }
 
-    /** Changing status, priority or assignee is the support team's job. */
-    public function update(User $user, Ticket $ticket): bool
+    /**
+     * Changing status, priority or assignee is the support team's job.
+     * $ticket is optional so we can also ask "may this user manage tickets at all?"
+     * (used when creating: Staff can't choose status or assignee).
+     */
+    public function update(User $user, ?Ticket $ticket = null): bool
     {
         return $user->hasRole(Role::Support);
     }

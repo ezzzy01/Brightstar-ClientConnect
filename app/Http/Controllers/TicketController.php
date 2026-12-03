@@ -59,7 +59,7 @@ class TicketController extends Controller
     /** POST /tickets */
     public function store(TicketRequest $request): RedirectResponse
     {
-        $ticket = new Ticket($request->validated());
+        $ticket = new Ticket($request->ticketData());
         $ticket->created_by = $request->user()->id;
         $ticket->save();
 
@@ -88,7 +88,7 @@ class TicketController extends Controller
     /** PUT /tickets/{ticket} */
     public function update(TicketRequest $request, Ticket $ticket): RedirectResponse
     {
-        $ticket->update($request->validated());
+        $ticket->update($request->ticketData());
 
         return redirect()->route('tickets.show', $ticket)->with('status', 'Ticket updated.');
     }

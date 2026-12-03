@@ -24,6 +24,7 @@
         <x-input-error :messages="$errors->get('description')" class="mt-2" />
     </div>
 
+    @can('update', $ticket->exists ? $ticket : App\Models\Ticket::class)
     <div>
         <x-input-label for="status" value="Status *" />
         <select id="status" name="status" required class="{{ $select }}">
@@ -33,6 +34,7 @@
         </select>
         <x-input-error :messages="$errors->get('status')" class="mt-2" />
     </div>
+    @endcan
 
     <div>
         <x-input-label for="priority" value="Priority *" />
@@ -44,6 +46,7 @@
         <x-input-error :messages="$errors->get('priority')" class="mt-2" />
     </div>
 
+    @can('update', $ticket->exists ? $ticket : App\Models\Ticket::class)
     <div class="sm:col-span-2">
         <x-input-label for="assigned_to" value="Assign to" />
         <select id="assigned_to" name="assigned_to" class="{{ $select }}">
@@ -54,4 +57,7 @@
         </select>
         <x-input-error :messages="$errors->get('assigned_to')" class="mt-2" />
     </div>
+    @else
+        <p class="sm:col-span-2 text-sm text-gray-600">New tickets start as <strong>Open</strong> and the support team assigns them.</p>
+    @endcan
 </div>
