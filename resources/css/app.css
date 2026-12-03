@@ -3,6 +3,21 @@
 @tailwind utilities;
 
 /*
+ * Inter, the typeface on Brightstar's website, bundled with the app: no font CDN, it works offline,
+ * and no outside server sees who opens the CRM. One variable file holds every weight from 100 to 900.
+ * Inter 4.1 by Rasmus Andersson, SIL Open Font License 1.1 (resources/fonts/LICENSE.txt), from
+ * https://rsms.me/inter/. Vite copies it into public/build with a hashed name, so browsers cache it
+ * for good. font-display: swap shows the text in the system font until Inter has loaded.
+ */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/InterVariable.woff2') format('woff2');
+}
+
+/*
  * Brightstar theme: design tokens.
  * Colours are stored once here as "R G B" so Tailwind can add opacity (bg-brand/10).
  * tailwind.config.js turns each one into a class: bg-page, bg-surface, text-ink, bg-brand, text-star ...
@@ -28,33 +43,33 @@
         --good: 0 108 16;    --good-soft: 231 246 234;
         --warn: 138 90 0;    --warn-soft: 255 246 224;
         --bad: 194 46 47;    --bad-soft: 253 236 236;
+        --side: 35 31 32;           /* sidebar: Brightstar logo black */
         color-scheme: light;
     }
 
-    /* Dark values (from Brightstar Insights). Only on pages marked html.theme-auto,
-       and only when the computer is set to dark mode. */
-    @media (prefers-color-scheme: dark) {
-        :root.theme-auto {
-            --page: 11 11 12;
-            --surface: 23 24 26;
-            --sunken: 17 18 20;
-            --tint: 29 31 34;
-            --line: 42 45 49;
-            --line-strong: 58 62 68;
-            --ink: 239 239 239;
-            --muted: 163 168 176;
-            --faint: 124 130 139;
-            --brand: 74 155 224;
-            --brand-hover: 106 174 230;
-            --brand-soft: 16 42 64;
-            --brand-text: 106 174 230;
-            --on-brand: 11 11 12;
-            --star: 255 77 82;
-            --good: 83 197 86;   --good-soft: 19 42 23;
-            --warn: 251 179 21;  --warn-soft: 58 46 16;
-            --bad: 255 138 138;  --bad-soft: 58 26 27;
-            color-scheme: dark;
-        }
+    /* Dark values (from Brightstar Insights). html.dark is set in <head> before the page draws
+       (components/theme-script.blade.php): from the person's choice, or on "auto" from the computer. */
+    :root.dark {
+        --page: 11 11 12;
+        --surface: 23 24 26;
+        --sunken: 17 18 20;
+        --tint: 29 31 34;
+        --line: 42 45 49;
+        --line-strong: 58 62 68;
+        --ink: 239 239 239;
+        --muted: 163 168 176;
+        --faint: 124 130 139;
+        --brand: 74 155 224;
+        --brand-hover: 106 174 230;
+        --brand-soft: 16 42 64;
+        --brand-text: 106 174 230;
+        --on-brand: 11 11 12;
+        --star: 255 77 82;
+        --good: 83 197 86;   --good-soft: 19 42 23;
+        --warn: 251 179 21;  --warn-soft: 58 46 16;
+        --bad: 255 138 138;  --bad-soft: 58 26 27;
+        --side: 17 18 20;
+        color-scheme: dark;
     }
 
     body { @apply bg-page text-ink; }
@@ -68,20 +83,26 @@
         background: linear-gradient(90deg, rgb(var(--brand)) 0 72%, rgb(var(--star)) 72% 100%);
     }
     /* Building blocks used by every screen (one place to restyle them). */
-    .card { @apply rounded-xl border border-line bg-surface shadow-card; }
-    .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold shadow-card transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50; }
-    .btn-primary { @apply bg-brand text-on-brand hover:bg-brand-hover; }
-    .btn-secondary { @apply border border-line-strong bg-surface text-ink hover:bg-tint; }
+    .card { @apply rounded-lg border border-line bg-surface shadow-card; }
+
+    /* Buttons, Brightstar style: bold uppercase with a little letter spacing. Primary is black
+       (light grey in dark mode, so it still stands out); blue stays for links. */
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50; }
+    .btn-primary { @apply bg-ink text-page hover:bg-ink/85; }
+    .btn-secondary { @apply border border-line-strong bg-surface text-ink hover:border-ink/40 hover:bg-tint; }
     .btn-danger { @apply bg-bad text-white hover:opacity-90 dark:text-page; }
-    /* Filter pills (status tabs, report type ...). */
-    .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1 font-medium text-muted transition hover:border-brand/50 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand; }
-    .chip-active { @apply border-brand bg-brand text-on-brand hover:text-on-brand; }
+    /* Square icon buttons (top bar). 40 x 40 px: comfortably over the 24 px minimum target size. */
+    .icon-btn { @apply inline-flex h-10 w-10 items-center justify-center rounded-md text-muted transition hover:bg-tint hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand; }
+
+    /* Filter pills (status tabs, report type ...). The active one is black, like the buttons. */
+    .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1 font-medium text-muted transition hover:border-ink/40 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand; }
+    .chip-active { @apply border-ink bg-ink text-page hover:text-page; }
     /* Inputs, selects, textareas outside the Breeze <x-text-input>. */
-    .field { @apply rounded-lg border-line-strong bg-surface text-ink placeholder:text-faint shadow-sm focus:border-brand focus:ring-brand; }
+    .field { @apply rounded-md border-line-strong bg-surface text-ink placeholder:text-faint shadow-sm focus:border-brand focus:ring-brand; }
     .table-head { @apply bg-sunken text-left text-xs font-semibold uppercase tracking-wide text-muted; }
     /* Small section label with the red Brightstar star in front. */
     .eyebrow { @apply inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted; }
-    .eyebrow::before { content: ""; width: 0.7rem; height: 0.7rem; background: rgb(var(--star));
+    .eyebrow::before { content: ""; flex: none; width: 0.7rem; height: 0.7rem; background: rgb(var(--star));
         clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 
     /* Table rows light up under the mouse. */
@@ -90,4 +111,11 @@
 
     /* Links inside text. */
     .link { @apply font-medium text-brand-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-sm; }
+
+    /* Sidebar links: white on black; a red bar marks the current page (aria-current, set by the server). */
+    .side-link { @apply relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-white/70 transition hover:bg-white/[0.06] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70; }
+    .side-link[aria-current="page"] { @apply bg-white/10 font-semibold text-white; }
+    .side-link[aria-current="page"]::before { content: ""; @apply absolute -left-3 bottom-1.5 top-1.5 w-1 rounded-r bg-star; }
+    .side-count { @apply ms-auto min-w-[1.5rem] rounded-full bg-white/[0.14] px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums text-white; }
+    .side-count-alert { @apply bg-star; }
 }

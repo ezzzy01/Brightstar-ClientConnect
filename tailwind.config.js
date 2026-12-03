@@ -14,14 +14,15 @@ export default {
         './app/Enums/**/*.php', // badge colours are defined in enums
     ],
 
-    // dark: classes apply when the computer is in dark mode, on pages marked <html class="theme-auto">.
-    darkMode: ['variant', '@media (prefers-color-scheme: dark) { &:where(.theme-auto, .theme-auto *) }'],
+    // dark: classes apply when <html> has the "dark" class. components/theme-script.blade.php sets it
+    // before the page draws: from the person's choice, or on "auto" from the computer's setting.
+    darkMode: 'selector',
 
     theme: {
         extend: {
             fontFamily: {
-                // System fonts, like Brightstar Insights: no font download, fast, familiar.
-                sans: ['system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', ...defaultTheme.fontFamily.sans],
+                // Inter, bundled in resources/fonts (see app.css); system fonts while it loads.
+                sans: ['Inter', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 page: token('page'),
@@ -38,6 +39,7 @@ export default {
                 good: { DEFAULT: token('good'), soft: token('good-soft') },
                 warn: { DEFAULT: token('warn'), soft: token('warn-soft') },
                 bad: { DEFAULT: token('bad'), soft: token('bad-soft') },
+                side: token('side'),
             },
             boxShadow: {
                 card: '0 1px 2px rgb(16 24 40 / 0.06)',

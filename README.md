@@ -165,18 +165,27 @@ second once the model is loaded (the first request after loading takes longer).
 
 ## Design: Brightstar theme and dark mode
 
-The look follows Brightstar's colours: blue `#1b75bc`, the red star `#eb2227`, the blue/red stripe
-along the top, and bold headings. The whole app follows the computer's **light or dark** setting.
+The look follows Brightstar's brand: the Inter typeface, blue `#1b75bc`, the red star `#eb2227`, a
+black sidebar, black uppercase buttons and the blue/red stripe along the top. Each person picks
+**Auto** (same as the computer), **Light** or **Dark** in the top bar.
 
 ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png)
 
+- **Layout.** A sidebar, with a count beside the links that need attention: your follow-ups due, your
+  active tickets, users waiting for approval. It stays on screen from 1280 px wide and slides in from a
+  menu button on smaller screens. The top bar searches customers and tickets together (press `/`);
+  admins can also search by a full ID number.
 - **Design tokens.** Every colour is defined once in `resources/css/app.css` as a CSS variable with a
   light and a dark value. `tailwind.config.js` turns them into classes (`bg-surface`, `text-ink`,
   `bg-brand`, `text-star`, `bg-good-soft` ...), and screens use only those names. Dark mode is the
   same pages with different variable values. Repeated pieces (`.card`, `.btn-primary`, `.chip`, `.field`)
   are defined once in the same file.
+- **No flash of the wrong theme.** A few lines in `<head>` add the `dark` class to `<html>` before the
+  page draws, from the saved choice (localStorage) or the computer's setting. `resources/js/theme.js`
+  then handles the switch, the computer changing mode, and other open tabs.
+- **Inter is bundled** in `resources/fonts` (SIL Open Font License): no font CDN, and it works offline.
 - **Charts** have their own light and dark palettes, checked with a colour-blindness validator. They
-  read the text and grid colours from the tokens, and redraw when the setting changes while the page is open.
+  read the text and grid colours from the tokens, and redraw when the theme changes while the page is open.
 - **Accessibility check.** Every page was tested at 1440, 768 and 390 px in light and dark:
   no sideways scrolling, no text under 12 px, and every button, input and link meets the WCAG 2.2
   minimum target size (24 px, or enough space around it). Each chart also has a table view.

@@ -1,8 +1,27 @@
 import Alpine from 'alpinejs';
+import { initTheme } from './theme';
 
 window.Alpine = Alpine;
 
+initTheme(Alpine); // light / dark / auto switch in the top bar
 Alpine.start();
+
+// "/" jumps to the search box in the top bar (as on GitHub), unless you're typing somewhere.
+document.addEventListener('keydown', (event) => {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+    }
+    const target = event.target;
+    if (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) {
+        return;
+    }
+    const search = document.querySelector('[data-search-shortcut]');
+    if (search) {
+        event.preventDefault();
+        search.focus();
+        search.select();
+    }
+});
 
 // Load the chart code only on pages that have charts. import() is itself async:
 // Vite puts dashboard.js + Chart.js in a separate file that other pages never download.

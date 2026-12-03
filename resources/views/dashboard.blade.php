@@ -1,11 +1,20 @@
 <x-app-layout>
+    <x-slot name="title">Dashboard</x-slot>
     <x-slot name="header">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-            <p class="eyebrow">Dashboard</p>
-            <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink">Good {{ now()->hour < 12 ? 'morning' : (now()->hour < 18 ? 'afternoon' : 'evening') }}, {{ Str::before(auth()->user()->name, ' ') }}</h2>
+                <p class="eyebrow">Dashboard</p>
+                <h1 class="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">Good {{ now()->hour < 12 ? 'morning' : (now()->hour < 18 ? 'afternoon' : 'evening') }}, {{ Str::before(auth()->user()->name, ' ') }}</h1>
+                <p class="mt-1 text-sm text-muted"><time datetime="{{ now()->toDateString() }}">{{ now()->format('l, j F Y') }}</time></p>
             </div>
-            <p class="text-sm text-muted">{{ now()->format('l, j F Y') }}</p>
+            <div class="flex flex-wrap gap-2">
+                @can('create', App\Models\Customer::class)
+                    <a href="{{ route('customers.create') }}" class="btn btn-secondary"><x-icon name="plus" class="h-4 w-4" />Add customer</a>
+                @endcan
+                @can('create', App\Models\Ticket::class)
+                    <a href="{{ route('tickets.create') }}" class="btn btn-primary"><x-icon name="plus" class="h-4 w-4" />New ticket</a>
+                @endcan
+            </div>
         </div>
     </x-slot>
 
@@ -33,7 +42,7 @@
                 @foreach ($tiles as [$label, $value, $note, $href, $attention])
                     <a href="{{ $href }}" class="card group p-5 transition hover:border-brand/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                         <div class="eyebrow">{{ $label }}</div>
-                        <div class="mt-3 text-4xl font-extrabold tracking-tight text-ink tabular-nums">{{ $value }}</div>
+                        <div class="mt-3 text-4xl font-bold tracking-tight text-ink tabular-nums">{{ $value }}</div>
                         <div class="mt-1 text-sm {{ $attention ? 'font-medium text-bad' : 'text-muted' }}">{{ $note }}</div>
                     </a>
                 @endforeach
@@ -66,7 +75,7 @@
                 {{-- Follow-ups due --}}
                 <section class="card p-6">
                     <div class="flex items-baseline justify-between">
-                        <h3 class="font-semibold text-ink">{{ $followUpsScope === 'mine' ? 'My follow-ups due' : 'Follow-ups due' }}</h3>
+                        <h2 class="font-semibold text-ink">{{ $followUpsScope === 'mine' ? 'My follow-ups due' : 'Follow-ups due' }}</h2>
                         <a href="{{ route('interactions.index', ['follow_up' => 'due']) }}" class="text-sm text-brand-text hover:underline">All</a>
                     </div>
                     <ul class="mt-3 divide-y divide-line text-sm">
@@ -87,7 +96,7 @@
                 {{-- Active tickets --}}
                 <section class="card p-6">
                     <div class="flex items-baseline justify-between">
-                        <h3 class="font-semibold text-ink">{{ $ticketsScope === 'mine' ? 'My active tickets' : 'Most urgent tickets' }}</h3>
+                        <h2 class="font-semibold text-ink">{{ $ticketsScope === 'mine' ? 'My active tickets' : 'Most urgent tickets' }}</h2>
                         <a href="{{ route('tickets.index', $ticketsScope === 'mine' ? ['assigned' => auth()->id()] : []) }}" class="text-sm text-brand-text hover:underline">All</a>
                     </div>
                     <ul class="mt-3 divide-y divide-line text-sm">
@@ -108,7 +117,7 @@
                 {{-- Recent interactions --}}
                 <section class="card p-6">
                     <div class="flex items-baseline justify-between">
-                        <h3 class="font-semibold text-ink">Recent interactions</h3>
+                        <h2 class="font-semibold text-ink">Recent interactions</h2>
                         <a href="{{ route('interactions.index') }}" class="text-sm text-brand-text hover:underline">All</a>
                     </div>
                     <ul class="mt-3 divide-y divide-line text-sm">

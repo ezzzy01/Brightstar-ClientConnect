@@ -32,9 +32,8 @@ const PALETTES = {
     },
 };
 
-// Dark only when the page allows it (html.theme-auto) and the computer is set to dark.
-const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => darkQuery.matches && document.documentElement.classList.contains('theme-auto');
+// Dark when <html> has the "dark" class: from the switch in the top bar, or the computer on "auto".
+const isDark = () => document.documentElement.classList.contains('dark');
 
 // Text, grid and card colours come from the theme's CSS variables (resources/css/app.css),
 // so the charts always match the page, in light and dark.
@@ -47,8 +46,9 @@ function readTheme() {
 let theme = readTheme();
 const drawn = []; // [{ chart, redraw }] so the charts can be redrawn when the mode changes
 
-// Switching the computer between light and dark redraws the charts in the new colours.
-darkQuery.addEventListener('change', () => {
+// Switching between light and dark (the top-bar switch, or the computer on "auto") redraws the
+// charts in the new colours. resources/js/theme.js sends the event.
+document.addEventListener('themechange', () => {
     theme = readTheme();
     drawn.splice(0).forEach(({ chart, redraw }) => { chart.destroy(); redraw(); });
 });
@@ -59,7 +59,12 @@ export async function loadDashboardCharts(root) {
     const status = root.querySelector('[data-chart-status]');
 
     try {
-        const response = await fetch(root.dataset.url, { headers: { Accept: 'application/json' } });
+        // Wait for the data and for the Inter font together: a canvas draws its text once, so drawing
+        // before the font has loaded would leave the labels in the fallback font.
+        const [response] = await Promise.all([
+            fetch(root.dataset.url, { headers: { Accept: 'application/json' } }),
+            document.fonts.ready,
+        ]);
         if (!response.ok) {
             throw new Error(`Server answered ${response.status}`);
         }

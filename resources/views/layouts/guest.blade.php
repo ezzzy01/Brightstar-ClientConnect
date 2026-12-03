@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-{{-- Sign-in pages. Ready for dark mode (theme-auto): follows the computer's light / dark setting. --}}
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="theme-auto">
+{{-- Sign-in pages. Light or dark like the rest of the app (components/theme-script.blade.php). --}}
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +11,7 @@
 
         <title>{{ isset($heading) ? strip_tags($heading).' · ' : '' }}{{ config('app.name', 'ClientConnect') }}</title>
 
+        <x-theme-script />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased">

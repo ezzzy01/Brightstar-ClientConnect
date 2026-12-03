@@ -36,8 +36,11 @@ The `node` container runs Vite with hot reload; `npm run build` must keep workin
 | Fixed lists | `app/Enums`: role, interaction type, ticket status and priority, with labels and badge colours |
 | Reports and exports | `app/Reports`, `app/Exports` |
 | Local AI | `app/Services/LocalAi.php`, `CustomerInsights.php`, `TicketTriage.php` |
-| Views and styles | `resources/views` (Blade), colour tokens in `resources/css/app.css` |
-| Front-end scripts | `resources/js`: `dashboard.js` and `ai.js` load only on the pages that use them |
+| Page shell | `resources/views/layouts/app.blade.php` + `topbar.blade.php`; sidebar links and counts in `app/View/Components/Sidebar.php` |
+| Search (top bar) | `app/Http/Controllers/SearchController.php`, reusing `Customer::search()` and `Ticket::filter()` |
+| Views and styles | `resources/views` (Blade), colour tokens and `.btn` / `.card` / `.chip` in `resources/css/app.css` |
+| Icons | `<x-icon name="tickets" />` (`resources/views/components/icon.blade.php`) |
+| Front-end scripts | `resources/js`: `theme.js` (light / dark / auto); `dashboard.js` and `ai.js` load only on the pages that use them |
 | Tests | `tests/Feature`, with factory states (`role()`, `pending()`, `status()`, `followUp()`) |
 
 ## Conventions
@@ -52,6 +55,9 @@ The `node` container runs Vite with hot reload; `npm run build` must keep workin
 - Date filters are plain ranges on the column (`where('col', '<', $day)`), not `whereDate()`, so
   MySQL can use the index.
 - Options live in the enums (stored as strings), never repeated in views.
+- Colours come from the tokens (`bg-surface`, `text-ink`, `text-brand-text` ...), never raw hex values, so
+  dark mode keeps working. `dark:` classes apply when `<html>` has the `dark` class. Buttons use `.btn`
+  with `.btn-primary` (black), `.btn-secondary` or `.btn-danger`.
 - Blade output uses `{{ }}`; no `{!! !!}`. JavaScript inserts text with `textContent`, never `innerHTML`.
 - AI answers are suggestions: validate them in PHP, label them as AI-generated, and never let the
   model write to the database.

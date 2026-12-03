@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 {{-- Sign-in page for the Mailpit test inbox (served on :8025 through mailpit-gate). Brightstar theme, light / dark. --}}
-<html lang="en" class="theme-auto">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
     <title>Sign in · Test inbox</title>
+    <x-theme-script />
     @vite(['resources/css/app.css'])
 </head>
 <body class="font-sans antialiased">

@@ -8,6 +8,7 @@ use App\Http\Controllers\DevTools\MailpitGateController;
 use App\Http\Controllers\InteractionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TicketController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/charts', [DashboardController::class, 'charts'])->name('dashboard.charts');
+
+    // The search box in the top bar: customers and tickets on one page.
+    Route::get('/search', SearchController::class)->name('search');
 
     // 7 routes: index, create, store, show, edit, update, destroy
     Route::resource('customers', CustomerController::class);
