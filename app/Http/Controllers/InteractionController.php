@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\Interaction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -65,6 +66,8 @@ class InteractionController extends Controller
     /** GET /interactions/{interaction}/edit */
     public function edit(Interaction $interaction): View
     {
+        Gate::authorize('update', $interaction); // only the author (or an admin)
+
         return view('interactions.edit', ['interaction' => $interaction->load('customer')]);
     }
 
@@ -86,6 +89,8 @@ class InteractionController extends Controller
     /** DELETE /interactions/{interaction} */
     public function destroy(Interaction $interaction): RedirectResponse
     {
+        Gate::authorize('delete', $interaction);
+
         $customerId = $interaction->customer_id;
         $interaction->delete();
 

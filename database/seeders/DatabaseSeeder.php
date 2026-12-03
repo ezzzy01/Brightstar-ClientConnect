@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Aina Admin', 'email' => 'admin@clientconnect.test', 'role' => Role::Admin],
             ['name' => 'Sam Support', 'email' => 'support@clientconnect.test', 'role' => Role::Support],
             ['name' => 'Umar Staff', 'email' => 'user@clientconnect.test', 'role' => Role::User],
+            ['name' => 'Kavitha Support', 'email' => 'support2@clientconnect.test', 'role' => Role::Support],
         ];
 
         foreach ($accounts as $account) {
@@ -31,8 +32,11 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
+        // Someone who just registered: shows up under Users > Waiting for approval.
+        User::factory()->pending()->create(['name' => 'Nadia Newhire', 'email' => 'new@clientconnect.test']);
+
         // 60 sample customers, each "added by" one of the staff accounts.
-        $staff = User::pluck('id');
+        $staff = User::approved()->pluck('id');
         $customers = Customer::factory(60)->create(fn () => ['created_by' => $staff->random()]);
 
         // Each customer: 0-5 past interactions, and 1 in 4 customers also has a recent
@@ -52,13 +56,13 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 40 helpdesk tickets: most still active, mostly assigned to the support account.
-        $support = User::where('role', Role::Support)->value('id');
+        // 40 helpdesk tickets: most still active, assigned to support staff or an admin.
+        $assignable = User::assignable()->pluck('id');
         $statuses = [TicketStatus::Open, TicketStatus::Open, TicketStatus::InProgress, TicketStatus::InProgress, TicketStatus::Resolved, TicketStatus::Closed];
         Ticket::factory(40)->create(fn () => [
             'customer_id' => $customers->random()->id,
             'status' => $statuses[array_rand($statuses)],
-            'assigned_to' => fn () => random_int(1, 5) === 1 ? null : (random_int(1, 3) === 1 ? $staff->random() : $support),
+            'assigned_to' => fn () => random_int(1, 5) === 1 ? null : $assignable->random(),
             'created_by' => $staff->random(),
         ]);
     }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Role;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Models\Customer;
@@ -19,7 +20,8 @@ class TicketTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = User::factory()->create();
+        // Most ticket actions belong to the support team (see TicketPolicy).
+        $this->user = User::factory()->role(Role::Support)->create();
     }
 
     private function validData(array $overrides = []): array
@@ -36,7 +38,7 @@ class TicketTest extends TestCase
 
     public function test_user_can_create_a_ticket_and_assign_it(): void
     {
-        $support = User::factory()->create();
+        $support = User::factory()->role(Role::Support)->create();
 
         $this->actingAs($this->user)->post('/tickets', $this->validData(['assigned_to' => $support->id]));
 
@@ -79,7 +81,7 @@ class TicketTest extends TestCase
     public function test_quick_update_reassigns(): void
     {
         $ticket = Ticket::factory()->create();
-        $support = User::factory()->create();
+        $support = User::factory()->role(Role::Support)->create();
 
         $this->actingAs($this->user)
             ->patch(route('tickets.quick-update', $ticket), ['status' => 'in_progress', 'assigned_to' => $support->id])
@@ -100,7 +102,7 @@ class TicketTest extends TestCase
 
     public function test_filters_by_priority_assignee_and_customer_name(): void
     {
-        $support = User::factory()->create();
+        $support = User::factory()->role(Role::Support)->create();
         $tan = Customer::factory()->create(['name' => 'Tan Mei Ling']);
         Ticket::factory()->create(['title' => 'High for support', 'priority' => 'high', 'assigned_to' => $support->id]);
         Ticket::factory()->create(['title' => 'Low unassigned', 'priority' => 'low']);
@@ -126,7 +128,7 @@ class TicketTest extends TestCase
         $this->actingAs($this->user)->get('/tickets?status=deleted')->assertSessionHasErrors('status');
     }
 
-    public function test_user_can_edit_and_delete_a_ticket(): void
+    public function test_support_can_edit_and_admin_can_delete_a_ticket(): void
     {
         $ticket = Ticket::factory()->create();
 
@@ -134,7 +136,8 @@ class TicketTest extends TestCase
             ->assertRedirect(route('tickets.show', $ticket));
         $this->assertSame('New title', $ticket->fresh()->title);
 
-        $this->actingAs($this->user)->delete("/tickets/{$ticket->id}")->assertRedirect('/tickets');
+        $admin = User::factory()->role(Role::Admin)->create();
+        $this->actingAs($admin)->delete("/tickets/{$ticket->id}")->assertRedirect('/tickets');
         $this->assertModelMissing($ticket);
     }
 

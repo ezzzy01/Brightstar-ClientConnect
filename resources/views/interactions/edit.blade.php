@@ -16,12 +16,14 @@
                 </div>
             </form>
 
+            @can('delete', $interaction)
             <form method="POST" action="{{ route('interactions.destroy', $interaction) }}" class="px-4 sm:px-0"
                   onsubmit="return confirm('Delete this interaction?');">
                 @csrf
                 @method('DELETE')
                 <button class="text-sm text-red-700 hover:underline">Delete this interaction</button>
             </form>
+            @endcan
         </div>
     </div>
 </x-app-layout>

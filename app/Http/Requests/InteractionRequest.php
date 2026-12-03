@@ -8,9 +8,12 @@ use Illuminate\Validation\Rule;
 
 class InteractionRequest extends FormRequest
 {
+    /** Anyone can log a new interaction; editing one asks InteractionPolicy@update. */
     public function authorize(): bool
     {
-        return true; // role rules come in Stage 5
+        $interaction = $this->route('interaction');
+
+        return $interaction ? $this->user()->can('update', $interaction) : true;
     }
 
     public function rules(): array

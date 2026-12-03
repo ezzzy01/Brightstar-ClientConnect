@@ -81,7 +81,7 @@ class InteractionTest extends TestCase
 
     public function test_editing_keeps_an_old_follow_up_date_valid(): void
     {
-        $interaction = Interaction::factory()->followUp(-3)->create(); // overdue
+        $interaction = Interaction::factory()->followUp(-3)->create(['user_id' => $this->user->id]); // overdue, own note
 
         $this->actingAs($this->user)->put(route('interactions.update', $interaction), [
             'type' => $interaction->type->value,
@@ -143,7 +143,7 @@ class InteractionTest extends TestCase
     {
         $interaction = Interaction::factory()->create();
 
-        $this->actingAs($this->user)->delete(route('customers.destroy', $interaction->customer_id));
+        $this->actingAs(User::factory()->role(\App\Enums\Role::Admin)->create())->delete(route('customers.destroy', $interaction->customer_id));
 
         $this->assertModelMissing($interaction); // ON DELETE CASCADE did it
     }

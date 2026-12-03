@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Customer;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,9 +13,17 @@ use Illuminate\Validation\Rule;
  */
 class CustomerRequest extends FormRequest
 {
+    /**
+     * Checked BEFORE validation: a user who may not save gets 403, without learning
+     * anything from validation messages. Asks CustomerPolicy create/update.
+     */
     public function authorize(): bool
     {
-        return true; // any logged-in user, for now (role rules come in Stage 5)
+        $customer = $this->route('customer');
+
+        return $customer
+            ? $this->user()->can('update', $customer)
+            : $this->user()->can('create', Customer::class);
     }
 
     public function rules(): array

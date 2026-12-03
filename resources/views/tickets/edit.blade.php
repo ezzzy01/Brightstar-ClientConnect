@@ -14,11 +14,13 @@
                     <a href="{{ route('tickets.show', $ticket) }}" class="text-sm text-gray-600 underline">Cancel</a>
                 </div>
             </form>
+            @can('delete', $ticket)
             <form method="POST" action="{{ route('tickets.destroy', $ticket) }}" class="px-4 sm:px-0" onsubmit="return confirm('Delete ticket #{{ $ticket->id }}?');">
                 @csrf
                 @method('DELETE')
                 <button class="text-sm text-red-700 hover:underline">Delete this ticket</button>
             </form>
+            @endcan
         </div>
     </div>
 </x-app-layout>

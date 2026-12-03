@@ -10,6 +10,7 @@ use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -41,7 +42,7 @@ class TicketController extends Controller
             'tickets' => $tickets,
             'filters' => $filters,
             'sort' => $sort,
-            'staff' => User::orderBy('name')->get(['id', 'name']),
+            'staff' => User::assignable()->get(['id', 'name']),
             // One query for all four counts: SELECT status, COUNT(*) ... GROUP BY status
             'counts' => Ticket::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
         ]);
@@ -72,13 +73,15 @@ class TicketController extends Controller
 
         return view('tickets.show', [
             'ticket' => $ticket,
-            'staff' => User::orderBy('name')->get(['id', 'name']),
+            'staff' => User::assignable()->get(['id', 'name']),
         ]);
     }
 
     /** GET /tickets/{ticket}/edit */
     public function edit(Ticket $ticket): View
     {
+        Gate::authorize('update', $ticket);
+
         return view('tickets.edit', $this->formData($ticket));
     }
 
@@ -96,9 +99,11 @@ class TicketController extends Controller
      */
     public function quickUpdate(Request $request, Ticket $ticket): RedirectResponse
     {
+        Gate::authorize('update', $ticket);
+
         $data = $request->validate([
             'status' => ['required', Rule::enum(TicketStatus::class)],
-            'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
+            'assigned_to' => ['nullable', 'integer', Rule::in(User::assignable()->pluck('id'))],
         ]);
 
         $ticket->update($data);
@@ -110,6 +115,8 @@ class TicketController extends Controller
     /** DELETE /tickets/{ticket} */
     public function destroy(Ticket $ticket): RedirectResponse
     {
+        Gate::authorize('delete', $ticket);
+
         $ticket->delete();
 
         return redirect()->route('tickets.index')->with('status', "Ticket #{$ticket->id} deleted.");
@@ -121,7 +128,7 @@ class TicketController extends Controller
         return [
             'ticket' => $ticket,
             'customers' => Customer::orderBy('name')->get(['id', 'name', 'phone']),
-            'staff' => User::orderBy('name')->get(['id', 'name', 'role']),
+            'staff' => User::assignable()->get(['id', 'name', 'role']),
         ];
     }
 }

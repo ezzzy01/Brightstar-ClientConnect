@@ -34,8 +34,24 @@ All use the password `password`. Reset everything with `docker compose exec app 
 |---|---|---|
 | admin@clientconnect.test | Admin | Everything, including staff accounts |
 | support@clientconnect.test | Support | Helpdesk tickets |
+| support2@clientconnect.test | Support | Helpdesk tickets |
 | user@clientconnect.test | Staff | Customers and interactions |
+| new@clientconnect.test | (waiting) | Nothing yet: shows the approval flow |
 
-New sign-ups always start as **Staff**. Forgot-password emails land in Mailpit at http://localhost:8025.
+## Who can do what
+
+New sign-ups see a **"waiting for approval"** page until an admin approves them under **Users**
+(the admin picks their role, and they get an email). Rules live in `app/Policies`; anything not allowed returns **403 Forbidden**.
+
+| Action | Admin | Support | Staff |
+|---|---|---|---|
+| View customers, interactions, tickets | ✓ | ✓ | ✓ |
+| Add / edit customers, log interactions, open tickets | ✓ | ✓ | ✓ |
+| Edit or delete an interaction | ✓ | own only | own only |
+| Change ticket status, priority, assignee | ✓ | ✓ | ✗ |
+| Be assigned a ticket | ✓ | ✓ | ✗ |
+| Delete customers or tickets | ✓ | ✗ | ✗ |
+| Approve users, change roles, revoke access | ✓ (not their own account) | ✗ | ✗ |
+ Forgot-password and approval emails land in Mailpit at http://localhost:8025.
 
 Stop everything with `docker compose down` (add `-v` to also delete the database).

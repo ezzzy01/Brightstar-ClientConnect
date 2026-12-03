@@ -6,7 +6,9 @@
                 <h2 class="font-semibold text-xl text-gray-800 leading-tight">#{{ $ticket->id }} {{ $ticket->title }}</h2>
                 <div class="mt-2 flex gap-2">@include('tickets._badges')</div>
             </div>
+            @can('update', $ticket)
             <a href="{{ route('tickets.edit', $ticket) }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md text-xs font-semibold text-gray-700 uppercase tracking-widest hover:bg-gray-50">Edit</a>
+            @endcan
         </div>
     </x-slot>
 
@@ -18,7 +20,8 @@
             </div>
 
             <div class="space-y-6">
-                {{-- Quick update: the two things that change most --}}
+                {{-- Quick update: the two things that change most (support team and admins only) --}}
+                @can('update', $ticket)
                 <form method="POST" action="{{ route('tickets.quick-update', $ticket) }}" class="bg-white shadow-sm sm:rounded-lg p-6 space-y-4">
                     @csrf
                     @method('PATCH')
@@ -41,6 +44,11 @@
                     </div>
                     <x-primary-button>Update</x-primary-button>
                 </form>
+                @else
+                    <p class="bg-white shadow-sm sm:rounded-lg p-6 text-sm text-gray-600">
+                        Assigned to <strong>{{ $ticket->assignee?->name ?? 'nobody yet' }}</strong>. Only the support team can change status or assignee.
+                    </p>
+                @endcan
 
                 <dl class="bg-white shadow-sm sm:rounded-lg p-6 space-y-4 text-sm">
                     <div><dt class="text-gray-500">Customer</dt><dd class="mt-1 font-medium"><a href="{{ route('customers.show', $ticket->customer) }}" class="text-indigo-700 hover:underline">{{ $ticket->customer->name }}</a> · {{ $ticket->customer->phone }}</dd></div>

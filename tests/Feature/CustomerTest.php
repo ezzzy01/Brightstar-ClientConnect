@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Role;
 use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -100,11 +101,11 @@ class CustomerTest extends TestCase
         $this->assertSame('Siti Aminah binti Ali', $customer->fresh()->name);
     }
 
-    public function test_user_can_delete_a_customer(): void
+    public function test_admin_can_delete_a_customer(): void
     {
         $customer = Customer::factory()->create();
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->role(Role::Admin)->create())
             ->delete("/customers/{$customer->id}")
             ->assertRedirect('/customers');
 

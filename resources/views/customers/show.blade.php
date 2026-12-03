@@ -14,12 +14,14 @@
                    class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md text-xs font-semibold text-gray-700 uppercase tracking-widest hover:bg-gray-50">
                     Edit
                 </a>
+                @can('delete', $customer)
                 <form method="POST" action="{{ route('customers.destroy', $customer) }}"
                       onsubmit="return confirm('Delete {{ addslashes($customer->name) }} and all {{ $customer->interactions->count() }} interactions? This cannot be undone.');">
                     @csrf
                     @method('DELETE')
                     <x-danger-button>Delete</x-danger-button>
                 </form>
+                @endcan
             </div>
         </div>
     </x-slot>
@@ -75,7 +77,9 @@
                                 <time datetime="{{ $interaction->occurred_at->toIso8601String() }}" class="text-gray-600">{{ $interaction->occurred_at->format('j M Y, g:i a') }}</time>
                                 <span class="text-gray-500">by {{ $interaction->user?->name ?? 'former staff' }}</span>
                                 @include('interactions._follow-up')
-                                <a href="{{ route('interactions.edit', $interaction) }}" class="text-xs text-gray-500 hover:underline">Edit</a>
+                                @can('update', $interaction)
+                                    <a href="{{ route('interactions.edit', $interaction) }}" class="text-xs text-gray-500 hover:underline">Edit</a>
+                                @endcan
                             </div>
                             <p class="mt-1 text-sm text-gray-800 whitespace-pre-line">{{ $interaction->notes }}</p>
                         </li>

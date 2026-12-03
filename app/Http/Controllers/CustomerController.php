@@ -6,6 +6,7 @@ use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
@@ -78,6 +79,8 @@ class CustomerController extends Controller
     /** DELETE /customers/{customer} */
     public function destroy(Customer $customer): RedirectResponse
     {
+        Gate::authorize('delete', $customer); // CustomerPolicy@delete, 403 if not allowed
+
         $name = $customer->name;
         $customer->delete();
 

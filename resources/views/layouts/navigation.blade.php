@@ -24,6 +24,13 @@
                     <x-nav-link :href="route('tickets.index')" :active="request()->routeIs('tickets.*')">
                         {{ __('Tickets') }}
                     </x-nav-link>
+                    @can('viewAny', App\Models\User::class)
+                    <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
+                        {{ __('Users') }}
+                        @php($waiting = App\Models\User::pending()->count())
+                        @if ($waiting)<span class="ms-1 rounded-full bg-red-600 px-1.5 text-xs text-white">{{ $waiting }}</span>@endif
+                    </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
@@ -89,6 +96,13 @@
             <x-responsive-nav-link :href="route('tickets.index')" :active="request()->routeIs('tickets.*')">
                 {{ __('Tickets') }}
             </x-responsive-nav-link>
+            @can('viewAny', App\Models\User::class)
+            <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
+                {{ __('Users') }}
+                @php($waiting = App\Models\User::pending()->count())
+                @if ($waiting)<span class="ms-1 rounded-full bg-red-600 px-1.5 text-xs text-white">{{ $waiting }}</span>@endif
+            </x-responsive-nav-link>
+            @endcan
         </div>
 
         <!-- Responsive Settings Options -->

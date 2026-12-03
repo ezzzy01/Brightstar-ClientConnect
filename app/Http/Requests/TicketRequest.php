@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -11,7 +13,11 @@ class TicketRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // role rules come in Stage 5
+        $ticket = $this->route('ticket');
+
+        return $ticket
+            ? $this->user()->can('update', $ticket)
+            : $this->user()->can('create', Ticket::class);
     }
 
     public function rules(): array
@@ -22,7 +28,8 @@ class TicketRequest extends FormRequest
             'description' => ['required', 'string', 'max:10000'],
             'status' => ['required', Rule::enum(TicketStatus::class)],
             'priority' => ['required', Rule::enum(TicketPriority::class)],
-            'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
+            // Only approved admins / support staff can be given a ticket.
+            'assigned_to' => ['nullable', 'integer', Rule::in(User::assignable()->pluck('id'))],
         ];
     }
 

@@ -1,20 +1,35 @@
 <?php
 
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\InteractionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TicketController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 // The CRM has no public home page: send visitors to the dashboard
 // (the 'auth' middleware there redirects guests to the login page).
 Route::redirect('/', '/dashboard');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Logged in but not approved yet: the only CRM page they can see.
+Route::get('/pending', function () {
+    return auth()->user()->isApproved() ? redirect()->route('dashboard') : view('auth.pending');
+})->middleware('auth')->name('pending');
 
+// Profile pages: also open to users waiting for approval (they can delete their account).
 Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Everything else needs: logged in (auth) + email verified + approved by an admin.
+Route::middleware(['auth', 'verified', 'approved'])->group(function () {
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
+
     // 7 routes: index, create, store, show, edit, update, destroy
     Route::resource('customers', CustomerController::class);
 
@@ -30,9 +45,12 @@ Route::middleware('auth')->group(function () {
     Route::resource('tickets', TicketController::class);
     Route::patch('tickets/{ticket}/quick', [TicketController::class, 'quickUpdate'])->name('tickets.quick-update');
 
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    // Admin area: the 'can' middleware asks UserPolicy@viewAny before any of these run.
+    Route::prefix('admin')->name('admin.')->middleware('can:viewAny,'.User::class)->group(function () {
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::patch('users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    });
 });
 
 require __DIR__.'/auth.php';
