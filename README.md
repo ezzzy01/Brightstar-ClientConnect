@@ -18,6 +18,7 @@ customer data to a cloud service.
 - [Features](#features)
 - [Who can do what](#who-can-do-what)
 - [AI helpers](#ai-helpers-local-model-optional)
+- [Design: Brightstar theme and dark mode](#design-brightstar-theme-and-dark-mode)
 - [How it's built](#how-its-built)
 - [Security](#security)
 - [Tests](#tests)
@@ -43,7 +44,8 @@ builds the database and adds demo data. Follow it with `docker compose logs -f a
 | `app` | PHP 8.4 running Laravel | http://localhost:8000 |
 | `mysql` | MySQL 8.4 (data kept in a Docker volume) | localhost:3307 |
 | `node` | Vite: builds Tailwind CSS, reloads the page when files change | localhost:5173 |
-| `mailpit` | Catches every email the app sends (password reset, verification, approval). Behind `mailpit-gate`, a sign-in page: `MAILPIT_USER` / `MAILPIT_PASSWORD` from `.env`; sign out at `/_gate/logout` | http://localhost:8025 |
+| `mailpit` | Catches every email the app sends (password reset, verification, approval) | (behind the gate) |
+| `mailpit-gate` | Sign-in page in front of Mailpit, in the same theme. Login: `MAILPIT_USER` / `MAILPIT_PASSWORD` from `.env`; sign out at `/_gate/logout` | http://localhost:8025 |
 | `ollama-bridge` | Optional, Linux only: lets the app reach a local Ollama ([details](#ai-helpers-local-model-optional)) | 172.17.0.1:11434 |
 
 ### Demo accounts
@@ -65,6 +67,8 @@ Start again from fresh demo data with `docker compose exec app php artisan migra
 
 **Accounts** (Laravel Breeze): register, log in, forgot / reset password, profile. New sign-ups must
 verify their email and then wait for an admin to approve them and choose their role.
+
+![Sign-in page](docs/screenshots/login.png)
 
 **Customers**: add, edit, view and delete customers (name, email, ID number, phone, address,
 notes). Search by name, email, phone or ID number, sort, paginate. Each list row shows the last contact.
@@ -153,6 +157,25 @@ How it stays safe and predictable:
 
 With `qwen3:8b` on a desktop GPU, a summary takes about 1–2 seconds and a priority suggestion under one
 second once the model is loaded (the first request after loading takes longer).
+
+## Design: Brightstar theme and dark mode
+
+The look follows Brightstar's colours: blue `#1b75bc`, the red star `#eb2227`, the blue/red stripe
+along the top, and bold headings. The whole app follows the computer's **light or dark** setting.
+
+![Dashboard in dark mode](docs/screenshots/dashboard-dark.png)
+
+- **Design tokens.** Every colour is defined once in `resources/css/app.css` as a CSS variable with a
+  light and a dark value. `tailwind.config.js` turns them into classes (`bg-surface`, `text-ink`,
+  `bg-brand`, `text-star`, `bg-good-soft` ...), and screens use only those names. Dark mode is the
+  same pages with different variable values. Repeated pieces (`.card`, `.btn-primary`, `.chip`, `.field`)
+  are defined once in the same file.
+- **Charts** have their own light and dark palettes, checked with a colour-blindness validator. They
+  read the text and grid colours from the tokens, and redraw when the setting changes while the page is open.
+- **Accessibility check.** Every page was tested at 1440, 768 and 390 px in light and dark:
+  no sideways scrolling, no text under 12 px, and every button, input and link meets the WCAG 2.2
+  minimum target size (24 px, or enough space around it). Each chart also has a table view.
+- The PDF report keeps a light print style, with the stripe and logo.
 
 ## How it's built
 

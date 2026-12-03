@@ -11,6 +11,12 @@
 		reverse_proxy app:8000
 	}
 
+	# Public brand files for the sign-in page (logo, favicon): nothing private, no sign-in needed.
+	@brand path /img/brand/* /favicon.svg
+	handle @brand {
+		reverse_proxy app:8000
+	}
+
 	handle {
 		forward_auth app:8000 {
 			uri /_gate/check
