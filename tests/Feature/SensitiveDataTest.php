@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -104,37 +105,39 @@ class SensitiveDataTest extends TestCase
             ->assertSee('Search name, email or phone');
     }
 
-    public function test_guessing_numbers_through_the_form_stops_after_five_taken_answers(): void
+    public function test_guessing_numbers_through_the_form_is_cut_off_after_30_checks_an_hour(): void
     {
         $this->customer();
         Log::spy();
         $staff = User::factory()->create();
-        $form = fn (string $idNumber) => ['name' => 'Walk-in Customer', 'phone' => '012-345 6789', 'id_number' => $idNumber];
+        $refused = "You've checked too many ID numbers this hour. Save the customer without one, ask an admin, or try again in 60 minutes.";
 
-        // Up to 5 "already taken" answers an hour: plenty for honest typos.
-        for ($i = 0; $i < 5; $i++) {
-            $this->actingAs($staff)->post('/customers', $form(self::IC))
-                ->assertSessionHasErrors(['id_number' => 'Another customer already has this ID number.']);
+        // The trick a guesser would use: leave the name empty so nothing is saved, then read the ID-number error.
+        $probe = fn (string $idNumber) => $this->actingAs($staff)->post('/customers', ['name' => '', 'phone' => '012-345 6789', 'id_number' => $idNumber]);
+
+        for ($i = 1; $i < CustomerRequest::ID_NUMBER_CHECKS_PER_HOUR; $i++) {
+            $probe(sprintf('900101-14-%04d', $i))->assertSessionHasErrors('name')->assertSessionDoesntHaveErrors('id_number');
         }
+        $probe(self::IC)->assertSessionHasErrors(['id_number' => 'Another customer already has this ID number.']); // check 30
 
-        // Then every ID number is refused, taken or not, so the answer gives nothing away.
-        $this->actingAs($staff)->post('/customers', $form('850505-10-1234'))->assertSessionHasErrors([
-            'id_number' => 'Too many ID numbers you entered already belong to other customers. Save without one, ask an admin, or try again in 60 minutes.',
-        ]);
-        $this->assertDatabaseMissing('customers', ['id_number' => '850505-10-1234']);
+        // From check 31 on, every ID number is refused, taken or not, so the answer gives nothing away.
+        $probe(self::IC)->assertSessionHasErrors(['id_number' => $refused]);
+        $probe('850505-10-1234')->assertSessionHasErrors(['id_number' => $refused]);
 
-        // The customer can still be saved without one, and admins are never limited.
-        $this->actingAs($staff)->post('/customers', $form(''))->assertSessionHasNoErrors();
-        $this->actingAs(User::factory()->role(Role::Admin)->create())->post('/customers', $form('850505-10-1234'))->assertSessionHasNoErrors();
+        // A customer can still be saved without an ID number, and admins are never limited.
+        $this->actingAs($staff)->post('/customers', ['name' => 'Walk-in Customer', 'phone' => '012-345 6789'])->assertSessionHasNoErrors();
+        $this->actingAs(User::factory()->role(Role::Admin)->create())
+            ->post('/customers', ['name' => 'Walk-in Customer', 'phone' => '012-345 6789', 'id_number' => '850505-10-1234'])
+            ->assertSessionHasNoErrors();
 
-        // Who and how often is logged, never the number.
-        Log::shouldHaveReceived('warning')->times(5)->withArgs(
-            fn (string $message, array $context = []) => ! str_contains($message.json_encode($context), '5678')
-        );
+        // The log says who, never the number.
+        $only = fn (string $words) => fn (string $message, array $context = []) => str_contains($message, $words) && $context === ['user_id' => $staff->id];
+        Log::shouldHaveReceived('warning')->withArgs($only('already belongs'))->once();
+        Log::shouldHaveReceived('warning')->withArgs($only('refused'))->twice();
 
         // An hour later the limit is gone.
         $this->travel(61)->minutes();
-        $this->actingAs($staff)->post('/customers', $form('770707-07-7777'))->assertSessionHasNoErrors();
+        $probe('770707-07-7777')->assertSessionDoesntHaveErrors('id_number');
     }
 
     public function test_the_number_never_appears_in_json(): void
