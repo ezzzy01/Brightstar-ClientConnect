@@ -68,7 +68,7 @@
             </form>
 
             <div class="card overflow-x-auto">
-                <table class="min-w-full divide-y divide-line text-sm">
+                <table class="table-stack min-w-full divide-y divide-line text-sm">
                     <thead class="table-head">
                         <tr>
                             <th scope="col" class="px-4 py-3">#</th>
@@ -82,12 +82,12 @@
                     <tbody class="divide-y divide-line">
                         @forelse ($tickets as $ticket)
                             <tr class="hover:bg-tint">
-                                <td class="px-4 py-3 text-muted">{{ $ticket->id }}</td>
-                                <td class="px-4 py-3 font-medium"><a href="{{ route('tickets.show', $ticket) }}" class="text-brand-text hover:underline">{{ $ticket->title }}</a></td>
-                                <td class="px-4 py-3">{{ $ticket->customer->name }}</td>
-                                <td class="px-4 py-3 whitespace-nowrap">@include('tickets._badges')</td>
-                                <td class="px-4 py-3 whitespace-nowrap">@if ($ticket->assignee){{ $ticket->assignee->name }}@else<span class="text-faint">Unassigned</span>@endif</td>
-                                <td class="px-4 py-3 whitespace-nowrap text-muted">{{ $ticket->created_at->diffForHumans() }}</td>
+                                <td class="stack-hide px-4 py-3 text-muted">{{ $ticket->id }}</td>
+                                <td class="stack-title px-4 py-3 font-medium"><a href="{{ route('tickets.show', $ticket) }}" class="text-brand-text hover:underline">{{ $ticket->title }}</a></td>
+                                <td class="px-4 py-3" data-label="Customer">{{ $ticket->customer->name }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap" data-label="Status">@include('tickets._badges')</td>
+                                <td class="px-4 py-3 whitespace-nowrap" data-label="Assigned to">@if ($ticket->assignee){{ $ticket->assignee->name }}@else<span class="text-faint">Unassigned</span>@endif</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-muted" data-label="Created">{{ $ticket->created_at->diffForHumans() }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="6" class="px-4 py-10 text-center text-muted">No tickets match these filters.</td></tr>

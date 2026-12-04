@@ -1,11 +1,11 @@
 <section>
     <header>
         <h2 class="text-lg font-semibold text-ink">
-            {{ __('Profile Information') }}
+            {{ __('Your details') }}
         </h2>
 
         <p class="mt-1 text-sm text-muted">
-            {{ __("Update your account's profile information and email address.") }}
+            {{ __('Your name and the email address you sign in with.') }}
         </p>
     </header>
 
@@ -34,7 +34,7 @@
                         {{ __('Your email address is unverified.') }}
 
                         <button form="send-verification" class="underline text-sm text-muted hover:text-ink rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand">
-                            {{ __('Click here to re-send the verification email.') }}
+                            {{ __('Send the email again') }}
                         </button>
                     </p>
 
@@ -48,7 +48,7 @@
         </div>
 
         <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+            <x-primary-button>{{ __('Save my details') }}</x-primary-button>
 
             @if (session('status') === 'profile-updated')
                 <p

@@ -43,7 +43,7 @@
             </form>
 
             <div class="card overflow-x-auto">
-                <table class="min-w-full divide-y divide-line text-sm">
+                <table class="table-stack min-w-full divide-y divide-line text-sm">
                     <thead class="table-head">
                         <tr>
                             <th scope="col" class="px-4 py-3">When</th>
@@ -57,12 +57,12 @@
                     <tbody class="divide-y divide-line">
                         @forelse ($interactions as $interaction)
                             <tr class="align-top hover:bg-tint">
-                                <td class="px-4 py-3 whitespace-nowrap text-muted">{{ $interaction->occurred_at->format('j M Y, g:i a') }}</td>
-                                <td class="px-4 py-3 font-medium"><a href="{{ route('customers.show', $interaction->customer) }}" class="text-brand-text hover:underline">{{ $interaction->customer->name }}</a></td>
-                                <td class="px-4 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $interaction->type->badgeClasses() }}">{{ $interaction->type->label() }}</span></td>
-                                <td class="px-4 py-3 max-w-md">{{ Str::limit($interaction->notes, 90) }}</td>
-                                <td class="px-4 py-3 whitespace-nowrap">@include('interactions._follow-up')</td>
-                                <td class="px-4 py-3 whitespace-nowrap text-muted">{{ $interaction->user?->name ?? '—' }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-muted" data-label="When">{{ $interaction->occurred_at->format('j M Y, g:i a') }}</td>
+                                <td class="stack-title px-4 py-3 font-medium"><a href="{{ route('customers.show', $interaction->customer) }}" class="text-brand-text hover:underline">{{ $interaction->customer->name }}</a></td>
+                                <td class="px-4 py-3" data-label="Type"><span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $interaction->type->badgeClasses() }}">{{ $interaction->type->label() }}</span></td>
+                                <td class="px-4 py-3 max-w-md" data-label="Notes">{{ Str::limit($interaction->notes, 90) }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap {{ $interaction->follow_up_on ? '' : 'stack-hide' }}" data-label="Follow-up">@include('interactions._follow-up')</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-muted" data-label="By">{{ $interaction->user?->name ?? '—' }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="6" class="px-4 py-10 text-center text-muted">No interactions match these filters.</td></tr>

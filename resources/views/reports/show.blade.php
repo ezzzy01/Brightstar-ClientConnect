@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="title">{{ $report->title() }}</x-slot>
     <x-slot name="header">
-        <x-page-header :back="route('reports.index')" :heading="$report->title()">
+        <x-page-header eyebrow="Reports" :heading="$report->title()">
             <p class="mt-1 text-sm text-muted">Filter the records, check the preview, then download every matching row as CSV (for Excel) or PDF.</p>
         </x-page-header>
     </x-slot>

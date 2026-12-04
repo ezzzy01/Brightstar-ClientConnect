@@ -30,7 +30,6 @@ class BackLink extends Component
         'tickets.index' => 'tickets',
         'tickets.show' => 'ticket',
         'search' => 'search results',
-        'reports.index' => 'reports',
         'reports.show' => 'report',
     ];
 

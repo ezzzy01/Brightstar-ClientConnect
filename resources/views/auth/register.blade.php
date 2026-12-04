@@ -24,12 +24,12 @@
         </div>
 
         <div>
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+            <x-input-label for="password_confirmation" :value="__('Type the password again')" />
             <x-text-input id="password_confirmation" class="block mt-1.5 w-full" type="password" name="password_confirmation" required autocomplete="new-password" />
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <x-primary-button class="w-full py-2.5">{{ __('Register') }}</x-primary-button>
+        <x-primary-button class="w-full py-2.5">{{ __('Create my account') }}</x-primary-button>
     </form>
 
     <p class="mt-6 border-t border-line pt-5 text-center text-sm text-muted">

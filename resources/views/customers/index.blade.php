@@ -35,7 +35,7 @@
             </form>
 
             <div class="card overflow-x-auto">
-                <table class="min-w-full divide-y divide-line text-sm">
+                <table class="table-stack min-w-full divide-y divide-line text-sm">
                     <thead class="table-head">
                         <tr>
                             <th scope="col" class="px-4 py-3">Name</th>
@@ -48,13 +48,13 @@
                     <tbody class="divide-y divide-line">
                         @forelse ($customers as $customer)
                             <tr class="hover:bg-tint">
-                                <td class="px-4 py-3 font-medium">
+                                <td class="stack-title px-4 py-3 font-medium">
                                     <a href="{{ route('customers.show', $customer) }}" class="text-brand-text hover:underline">{{ $customer->name }}</a>
                                 </td>
-                                <td class="px-4 py-3 whitespace-nowrap">{{ $customer->phone }}</td>
-                                <td class="px-4 py-3">{{ $customer->email ?? '—' }}</td>
-                                <td class="px-4 py-3 whitespace-nowrap"><x-id-number :customer="$customer" /></td>
-                                <td class="px-4 py-3 whitespace-nowrap text-muted">
+                                <td class="px-4 py-3 whitespace-nowrap" data-label="Phone">{{ $customer->phone }}</td>
+                                <td class="px-4 py-3" data-label="Email">{{ $customer->email ?? '—' }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap" data-label="ID number"><x-id-number :customer="$customer" /></td>
+                                <td class="px-4 py-3 whitespace-nowrap text-muted" data-label="Last contact">
                                     {{ $customer->interactions_max_occurred_at ? \Illuminate\Support\Carbon::parse($customer->interactions_max_occurred_at)->diffForHumans() : 'Never' }}
                                 </td>
                             </tr>

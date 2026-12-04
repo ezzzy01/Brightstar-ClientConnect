@@ -106,6 +106,20 @@
     .eyebrow::before { content: ""; flex: none; width: 0.7rem; height: 0.7rem; background: rgb(var(--star));
         clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 
+    /* Lists on a phone (.table-stack on the customer, interaction and ticket tables): each row becomes a card
+       with every value on its own line and its name in front ("Status: Open"), instead of a table you
+       have to swipe sideways to read. The name comes from data-label on each cell; the main link
+       (.stack-title) is the card's heading. */
+    @media (max-width: 639px) {
+        .table-stack thead { display: none; }
+        .table-stack, .table-stack tbody, .table-stack tr, .table-stack td { display: block; width: 100%; }
+        .table-stack tr { @apply px-4 py-3; }
+        .table-stack td { padding: 0.15rem 0 !important; white-space: normal !important; max-width: none !important; }
+        .table-stack td.stack-title { @apply pb-1 text-base; }
+        .table-stack td.stack-hide { display: none; } /* the ticket number (it's in the link) and empty cells */
+        .table-stack td[data-label]::before { content: attr(data-label) ": "; @apply text-muted; }
+    }
+
     /* Table rows light up under the mouse. */
     .card tbody tr { @apply transition-colors; }
     .card tbody tr:hover { @apply bg-tint/60; }

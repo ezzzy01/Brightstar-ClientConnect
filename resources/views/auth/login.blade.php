@@ -26,10 +26,10 @@
 
         <label for="remember_me" class="inline-flex items-center justify-self-start">
             <input id="remember_me" type="checkbox" class="rounded border-line-strong bg-surface text-brand shadow-sm focus:ring-brand" name="remember">
-            <span class="ms-2 text-sm text-muted">{{ __('Remember me') }}</span>
+            <span class="ms-2 text-sm text-muted">{{ __('Keep me signed in on this computer') }}</span>
         </label>
 
-        <x-primary-button class="w-full py-2.5">{{ __('Log in') }}</x-primary-button>
+        <x-primary-button class="w-full py-2.5">{{ __('Sign in') }}</x-primary-button>
     </form>
 
     <p class="mt-6 border-t border-line pt-5 text-center text-sm text-muted">
