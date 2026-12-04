@@ -9,15 +9,15 @@ use Illuminate\View\Component;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
- * "← Back to interactions" above a detail page's breadcrumb, when you came from somewhere the breadcrumb
- * doesn't lead: open a customer from the filtered interaction log and Back returns to that same list.
+ * The ← button left of a page title. It goes back to where you came from, so a customer opened from the
+ * filtered interaction log returns to that same list; otherwise to the page the breadcrumb leads to.
+ * It is always there, in the same place, so you never have to look for it.
  *
  * - Where you came from is the Referer header of this request. It belongs to this tab, so two tabs
  *   don't mix (the session's "previous URL" is shared by every tab). Referrer-Policy
  *   strict-origin-when-cross-origin (SecurityHeaders) sends the full address within this site.
  * - Only the pages in PLACES count, and only on this site. Anything else (an edit form, this same
- *   page after saving, another website, no Referer at all) shows no link: the breadcrumb is enough.
- * - Also no link when it would point at exactly the breadcrumb's page: the same link twice.
+ *   page after saving, another website, no Referer at all) means the parent page instead.
  */
 class BackLink extends Component
 {
@@ -33,34 +33,30 @@ class BackLink extends Component
         'reports.show' => 'report',
     ];
 
-    public ?string $url = null;
+    public string $url;
 
-    public ?string $label = null;
+    public string $label;
 
-    /** @param  string  $parent  where the page's breadcrumb already leads, e.g. route('customers.index') */
-    public function __construct(Request $request, private string $parent)
+    /** @param  string  $parent  where the page's breadcrumb leads, e.g. route('customers.index') */
+    public function __construct(Request $request, string $parent)
     {
         $from = (string) $request->headers->get('referer');
 
         // Same site only, and not this page again.
-        if (! str_starts_with($from, $request->root().'/') || strtok($from, '?') === $request->url()) {
-            return;
-        }
+        $usable = str_starts_with($from, $request->root().'/') && strtok($from, '?') !== $request->url();
+        $label = $usable ? $this->place($from) : null;
 
-        try {
-            $name = Route::getRoutes()->match(Request::create($from))->getName();
-        } catch (HttpException) {
-            return; // Not a page of this app.
-        }
-
-        if (isset(self::PLACES[$name])) {
-            [$this->url, $this->label] = [$from, self::PLACES[$name]];
-        }
+        [$this->url, $this->label] = $label ? [$from, $label] : [$parent, $this->place($parent) ?? 'list'];
     }
 
-    public function shouldRender(): bool
+    /** What to call a page of this app ("interactions"), or null if it isn't one worth going back to. */
+    private function place(string $url): ?string
     {
-        return $this->url !== null && $this->url !== $this->parent;
+        try {
+            return self::PLACES[Route::getRoutes()->match(Request::create($url))->getName()] ?? null;
+        } catch (HttpException) {
+            return null; // Not a page of this app.
+        }
     }
 
     public function render(): View
