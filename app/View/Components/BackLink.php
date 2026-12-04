@@ -9,12 +9,15 @@ use Illuminate\View\Component;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
- * "← Back to …" at the top of a detail page (a customer, a ticket), so you return to where you came from:
- * open a customer from the filtered interaction log and Back takes you to that same filtered list.
+ * "← Back to interactions" above a detail page's breadcrumb, when you came from somewhere the breadcrumb
+ * doesn't lead: open a customer from the filtered interaction log and Back returns to that same list.
  *
- * Where you came from is the session's previous URL (Laravel keeps it for every GET page).
- * It is only used if it is one of the list pages below, on this site; anything else
- * (an edit form, the same page after saving, another site) falls back to the page's own list.
+ * - Where you came from is the Referer header of this request. It belongs to this tab, so two tabs
+ *   don't mix (the session's "previous URL" is shared by every tab). Referrer-Policy
+ *   strict-origin-when-cross-origin (SecurityHeaders) sends the full address within this site.
+ * - Only the pages in PLACES count, and only on this site. Anything else (an edit form, this same
+ *   page after saving, another website, no Referer at all) shows no link: the breadcrumb is enough.
+ * - Also no link when it would point at exactly the breadcrumb's page: the same link twice.
  */
 class BackLink extends Component
 {
@@ -30,32 +33,34 @@ class BackLink extends Component
         'reports.show' => 'report',
     ];
 
-    public string $url;
+    public ?string $url = null;
 
-    public string $label;
+    public ?string $label = null;
 
-    public function __construct(Request $request, string $fallback, string $fallbackLabel)
+    /** @param  string  $parent  where the page's breadcrumb already leads, e.g. route('customers.index') */
+    public function __construct(Request $request, private string $parent)
     {
-        [$this->url, $this->label] = $this->cameFrom($request) ?? [$fallback, $fallbackLabel];
-    }
+        $from = (string) $request->headers->get('referer');
 
-    /** @return array{string, string}|null */
-    private function cameFrom(Request $request): ?array
-    {
-        $previous = url()->previous();
-
-        // Same site only, and not this page again (after saving a form you land back here).
-        if (! str_starts_with($previous, $request->root().'/') || strtok($previous, '?') === $request->url()) {
-            return null;
+        // Same site only, and not this page again.
+        if (! str_starts_with($from, $request->root().'/') || strtok($from, '?') === $request->url()) {
+            return;
         }
 
         try {
-            $name = Route::getRoutes()->match(Request::create($previous))->getName();
+            $name = Route::getRoutes()->match(Request::create($from))->getName();
         } catch (HttpException) {
-            return null; // Not a page of this app any more.
+            return; // Not a page of this app.
         }
 
-        return isset(self::PLACES[$name]) ? [$previous, self::PLACES[$name]] : null;
+        if (isset(self::PLACES[$name])) {
+            [$this->url, $this->label] = [$from, self::PLACES[$name]];
+        }
+    }
+
+    public function shouldRender(): bool
+    {
+        return $this->url !== null && $this->url !== $this->parent;
     }
 
     public function render(): View

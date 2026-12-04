@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="title">#{{ $ticket->id }} {{ $ticket->title }}</x-slot>
     <x-slot name="header">
-        <x-back-link :fallback="route('tickets.index')" fallback-label="tickets" />
+        <x-back-link :parent="route('tickets.index')" />
         <x-page-header :crumbs="[['Tickets', route('tickets.index')]]" :heading="'#'.$ticket->id.' '.$ticket->title">
             <div class="mt-2 flex flex-wrap items-center gap-2">@include('tickets._badges')</div>
             @can('update', $ticket)

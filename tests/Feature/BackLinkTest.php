@@ -18,7 +18,7 @@ class BackLinkTest extends TestCase
         $customer = Customer::factory()->create();
 
         $this->actingAs(User::factory()->create())
-            ->from('/interactions?status=pending')
+            ->withHeader('referer', url('/interactions?status=pending'))
             ->get(route('customers.show', $customer))
             ->assertSee('Back to interactions')
             ->assertSee('href="'.url('/interactions?status=pending').'"', false);
@@ -29,21 +29,52 @@ class BackLinkTest extends TestCase
         $ticket = Ticket::factory()->create();
 
         $this->actingAs(User::factory()->create())
-            ->from(route('customers.show', $ticket->customer))
+            ->withHeader('referer', route('customers.show', $ticket->customer))
             ->get(route('tickets.show', $ticket))
             ->assertSee('Back to customer');
     }
 
-    public function test_falls_back_to_the_list_when_you_came_from_elsewhere(): void
+    public function test_each_tab_goes_back_to_its_own_page(): void
+    {
+        // Another tab opened the ticket list last (the session's previous URL); this tab came from interactions.
+        $customer = Customer::factory()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->withSession(['_previous' => ['url' => route('tickets.index')]])
+            ->withHeader('referer', route('interactions.index'))
+            ->get(route('customers.show', $customer))
+            ->assertSee('Back to interactions')
+            ->assertDontSee('Back to tickets');
+    }
+
+    public function test_no_link_when_the_breadcrumb_already_leads_there_or_you_came_from_elsewhere(): void
     {
         $customer = Customer::factory()->create();
         $user = User::factory()->create();
 
-        // From an edit form, from the same page (after saving) and from another site: the customer list.
-        foreach ([route('customers.edit', $customer), route('customers.show', $customer), 'https://example.com/x'] as $from) {
-            $this->actingAs($user)->from($from)->get(route('customers.show', $customer))
-                ->assertSee('Back to customers')
-                ->assertSee('href="'.route('customers.index').'"', false);
+        $froms = [
+            route('customers.index'),        // the breadcrumb's own page: same link twice
+            route('customers.edit', $customer),
+            route('customers.show', $customer), // this page again, after saving
+            'https://example.com/x',
+            null,                             // typed in, or opened from a bookmark
+        ];
+
+        foreach ($froms as $from) {
+            $this->actingAs($user)->withHeaders(['referer' => $from])->get(route('customers.show', $customer))
+                ->assertOk()
+                ->assertDontSee('Back to');
         }
+    }
+
+    public function test_a_filtered_customer_list_still_gets_a_link(): void
+    {
+        // The breadcrumb leads to the plain list; Back keeps the search.
+        $customer = Customer::factory()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->withHeader('referer', route('customers.index', ['q' => 'ahmad']))
+            ->get(route('customers.show', $customer))
+            ->assertSee('Back to customers');
     }
 }

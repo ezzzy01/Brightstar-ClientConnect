@@ -10,7 +10,7 @@
                 $tickets ? $tickets.' '.Str::plural('ticket', $tickets) : null,
             ])->filter()->join(' and ');
         @endphp
-        <x-back-link :fallback="route('customers.index')" fallback-label="customers" />
+        <x-back-link :parent="route('customers.index')" />
         <x-page-header :crumbs="[['Customers', route('customers.index')]]" :heading="$customer->name">
             <x-slot name="media">
                 {{-- Initials: first letters of the first two words of the name --}}

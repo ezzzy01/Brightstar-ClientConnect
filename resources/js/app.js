@@ -1,12 +1,14 @@
 import Alpine from 'alpinejs';
 import { initTheme } from './theme';
 import { initConfirm } from './confirm';
+import { initBackLinks } from './back';
 
 window.Alpine = Alpine;
 
 initTheme(Alpine); // light / dark / auto switch in the top bar
 Alpine.start();
 initConfirm(); // "Are you sure?" for forms with data-confirm (deleting a customer, ticket, interaction, user)
+initBackLinks(); // "← Back to …" returns through history, keeping the scroll position
 
 // "/" jumps to the search box in the top bar (as on GitHub), unless you're typing somewhere.
 document.addEventListener('keydown', (event) => {

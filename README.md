@@ -272,7 +272,7 @@ A few decisions, and why:
 docker compose exec app php artisan test
 ```
 
-141 tests (140 feature tests and Laravel's example unit test) cover authentication and approval, every
+143 tests (142 feature tests and Laravel's example unit test) cover authentication and approval, every
 permission rule (including the 403 cases), the ID-number rules, customer / interaction / ticket CRUD and
 filters, reports (CSV content, filters, formula escaping, PDF), dashboard data, the search, the page
 layout (links per role, page titles, heading order, no inline JavaScript), the error pages, security
