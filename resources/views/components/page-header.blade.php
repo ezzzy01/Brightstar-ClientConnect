@@ -3,11 +3,16 @@
        <x-page-header eyebrow="Tickets" heading="Helpdesk tickets">                     a page in the sidebar
        <x-page-header :crumbs="[['Tickets', route('tickets.index')]]" heading="New ticket">   a page inside one
      Slot: text under the heading (a date, badges). Named slots: actions (buttons), media (an avatar on the left).
+     back: the page the breadcrumb leads to, e.g. :back="route('customers.index')". Turns on the ← button
+     (components/back-link), which appears only when you came from somewhere else, such as the interaction log.
      Pass names from the database with ":" (:heading="$customer->name"), so Blade escapes them once, here. --}}
-@props(['heading', 'eyebrow' => null, 'crumbs' => []])
+@props(['heading', 'eyebrow' => null, 'crumbs' => [], 'back' => null])
 
 <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
     <div class="flex min-w-0 items-center gap-4">
+        @if ($back)
+            <x-back-link :parent="$back" />
+        @endif
         {{ $media ?? '' }}
         <div class="min-w-0">
             @if ($crumbs)
