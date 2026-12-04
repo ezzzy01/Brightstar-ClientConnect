@@ -21,6 +21,7 @@ customer data to a cloud service.
 - [Who can do what](#who-can-do-what)
 - [AI helpers](#ai-helpers-local-model-optional)
 - [Design: Brightstar theme and dark mode](#design-brightstar-theme-and-dark-mode)
+- [Libraries and their setup](#libraries-and-their-setup)
 - [How it's built](#how-its-built)
 - [Security](#security)
 - [Tests](#tests)
@@ -203,6 +204,23 @@ black sidebar, black buttons and the blue/red stripe along the top. Each person 
   meets the WCAG 2.2 minimum target size (24 px, or enough space around it). Each page has one h1 and
   a browser-tab title (a test checks both). Each chart also has a table view.
 - The PDF report keeps a light print style, with the stripe and logo.
+
+## Libraries and their setup
+
+Composer and npm install everything below when the containers start (`docker/app/start.sh`); none of
+them needs a published config file or an extra system package.
+
+| Library | Version | Used for | Setup notes |
+|---|---|---|---|
+| [Laravel Breeze](https://github.com/laravel/breeze) | 2.4 | Sign-up, sign-in, password reset, email verification (Blade + Tailwind) | Installed once with `php artisan breeze:install blade`; its views were then restyled |
+| [Laravel Excel](https://laravel-excel.com) (`maatwebsite/excel`) | 4.0 | CSV reports | `app/Exports/ReportExport.php` uses `FromQuery` (streams rows in chunks, so a big report doesn't fill memory), `WithHeadings`, `WithMapping` and `WithCustomCsvSettings` (UTF-8 BOM so Excel shows Malay and Chinese names correctly). Default config, so no `vendor:publish` |
+| [dompdf](https://github.com/barryvdh/laravel-dompdf) (`barryvdh/laravel-dompdf`) | 3.1 | PDF reports | `Pdf::loadView('reports.pdf', …)` in `ReportController`, A4 landscape. The PDF uses the DejaVu Sans font that ships with dompdf (it covers more characters than the default) and embeds the logo as base64, so dompdf never fetches files over the network (`isRemoteEnabled` stays off). Default config |
+| [Chart.js](https://www.chartjs.org) | 4.6 | Dashboard charts | npm package, bundled by Vite into a separate file that only the dashboard loads. Each chart has a "View as table" fallback |
+| [Alpine.js](https://alpinejs.dev) | 3 | Menus, the colour choice, small interactions | Comes with Breeze |
+| [Tailwind CSS](https://tailwindcss.com) | 3 | Styling | `tailwind.config.js` maps the design tokens to classes; `@tailwindcss/forms` styles the inputs |
+
+Without Docker, the same setup is: `composer install`, `npm install && npm run build`, then
+`php artisan key:generate` and `php artisan migrate --seed` against a MySQL database set in `.env`.
 
 ## How it's built
 
