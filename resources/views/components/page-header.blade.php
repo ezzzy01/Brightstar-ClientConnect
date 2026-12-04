@@ -1,32 +1,25 @@
 {{-- The top of every page (inside the header band of layouts/app): the page's one h1, a small red-star label
-     or a breadcrumb above it, and its buttons on the right.
-       <x-page-header eyebrow="Tickets" heading="Helpdesk tickets">                     a page in the sidebar
-       <x-page-header :crumbs="[['Tickets', route('tickets.index')]]" heading="New ticket">   a page inside one
+     or a "← Back to …" button above it, and its buttons on the right.
+       <x-page-header eyebrow="Tickets" heading="Helpdesk tickets">                  a page in the sidebar
+       <x-page-header :back="route('tickets.index')" heading="New ticket">         a page inside one
+     back: the page to return to if we can't tell where you came from (components/back-link).
+     A page inside another has the Back button and nothing else to go back with: one obvious way, in words.
      Slot: text under the heading (a date, badges). Named slots: actions (buttons), media (an avatar on the left).
-     back: the page the breadcrumb leads to, e.g. :back="route('customers.index')". Adds the ← button
-     (components/back-link): back to where you came from, such as the interaction log, or else to that page.
      Pass names from the database with ":" (:heading="$customer->name"), so Blade escapes them once, here. --}}
-@props(['heading', 'eyebrow' => null, 'crumbs' => [], 'back' => null])
+@props(['heading', 'eyebrow' => null, 'back' => null])
+
+@if ($back)
+    <x-back-link :parent="$back" />
+@endif
 
 <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
     <div class="flex min-w-0 items-center gap-4">
-        @if ($back)
-            <x-back-link :parent="$back" />
-        @endif
         {{ $media ?? '' }}
         <div class="min-w-0">
-            @if ($crumbs)
-                <nav aria-label="Breadcrumb">
-                    <ol class="crumbs">
-                        @foreach ($crumbs as [$label, $url])
-                            <li><a href="{{ $url }}">{{ $label }}</a></li>
-                        @endforeach
-                    </ol>
-                </nav>
-            @elseif ($eyebrow)
+            @if ($eyebrow && ! $back)
                 <p class="eyebrow">{{ $eyebrow }}</p>
             @endif
-            <h1 class="mt-1.5 text-2xl font-bold tracking-tight text-ink [overflow-wrap:anywhere] sm:text-3xl">{{ $heading }}</h1>
+            <h1 class="{{ $back ? '' : 'mt-1.5' }} text-2xl font-bold tracking-tight text-ink [overflow-wrap:anywhere] sm:text-3xl">{{ $heading }}</h1>
             {{ $slot }}
         </div>
     </div>

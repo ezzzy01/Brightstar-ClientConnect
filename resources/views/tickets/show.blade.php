@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="title">#{{ $ticket->id }} {{ $ticket->title }}</x-slot>
     <x-slot name="header">
-        <x-page-header :crumbs="[['Tickets', route('tickets.index')]]" :back="route('tickets.index')" :heading="'#'.$ticket->id.' '.$ticket->title">
+        <x-page-header :back="route('tickets.index')" :heading="'#'.$ticket->id.' '.$ticket->title">
             <div class="mt-2 flex flex-wrap items-center gap-2">@include('tickets._badges')</div>
             @can('update', $ticket)
                 <x-slot name="actions">

@@ -136,12 +136,14 @@ class AuthorizationTest extends TestCase
         $this->assertModelExists($customer);
     }
 
-    public function test_customer_page_hides_delete_button_from_staff(): void
+    public function test_edit_customer_page_hides_delete_button_from_staff(): void
     {
+        // Delete sits at the bottom of the edit page, not on the customer page next to Edit.
         $customer = Customer::factory()->create();
 
-        $this->actingAs($this->as(Role::User))->get("/customers/{$customer->id}")->assertDontSee('name="_method" value="DELETE"', false);
-        $this->actingAs($this->as(Role::Admin))->get("/customers/{$customer->id}")->assertSee('name="_method" value="DELETE"', false);
+        $this->actingAs($this->as(Role::User))->get("/customers/{$customer->id}/edit")->assertDontSee('name="_method" value="DELETE"', false);
+        $this->actingAs($this->as(Role::Admin))->get("/customers/{$customer->id}/edit")->assertSee('name="_method" value="DELETE"', false);
+        $this->actingAs($this->as(Role::Admin))->get("/customers/{$customer->id}")->assertDontSee('name="_method" value="DELETE"', false);
     }
 
     // --- Interactions: the IDOR example ------------------------------------------------

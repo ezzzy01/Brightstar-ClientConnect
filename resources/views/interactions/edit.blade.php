@@ -1,8 +1,9 @@
 <x-app-layout>
     <x-slot name="title">Edit interaction</x-slot>
     <x-slot name="header">
-        <x-page-header :crumbs="[['Customers', route('customers.index')], [$interaction->customer->name, route('customers.show', $interaction->customer)]]"
-                       :back="route('customers.show', $interaction->customer)" heading="Edit interaction" />
+        <x-page-header :back="route('customers.show', $interaction->customer)" heading="Edit interaction">
+            <p class="mt-1 text-muted">With {{ $interaction->customer->name }}</p>
+        </x-page-header>
     </x-slot>
 
     <div class="py-8">

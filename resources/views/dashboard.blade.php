@@ -51,7 +51,74 @@
                 @endforeach
             </section>
 
-            {{-- Charts: filled in by resources/js/dashboard.js after the page loads --}}
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {{-- Follow-ups due --}}
+                <section class="card p-6">
+                    <div class="flex items-baseline justify-between">
+                        <h2 class="font-semibold text-ink">{{ $followUpsScope === 'mine' ? 'My follow-ups due' : 'Follow-ups due' }}</h2>
+                        <a href="{{ route('interactions.index', ['follow_up' => 'due']) }}" class="link text-sm">See all</a>
+                    </div>
+                    <ul class="mt-3 divide-y divide-line text-sm">
+                        @forelse ($followUps as $interaction)
+                            <li class="py-2">
+                                <a href="{{ route('customers.show', $interaction->customer) }}" class="font-medium text-brand-text hover:underline">{{ $interaction->customer->name }}</a>
+                                <div class="mt-1 flex flex-wrap items-center gap-2">
+                                    @include('interactions._follow-up')
+                                </div>
+                                <p class="mt-1 text-muted">{{ Str::limit($interaction->notes, 70) }}</p>
+                            </li>
+                        @empty
+                            <li class="py-6 text-center text-muted">Nothing due. Nice.</li>
+                        @endforelse
+                    </ul>
+                </section>
+
+                {{-- Active tickets --}}
+                <section class="card p-6">
+                    <div class="flex items-baseline justify-between">
+                        <h2 class="font-semibold text-ink">{{ $ticketsScope === 'mine' ? 'My active tickets' : 'Most urgent tickets' }}</h2>
+                        <a href="{{ route('tickets.index', $ticketsScope === 'mine' ? ['assigned' => auth()->id()] : []) }}" class="link text-sm">See all</a>
+                    </div>
+                    <ul class="mt-3 divide-y divide-line text-sm">
+                        @forelse ($tickets as $ticket)
+                            <li class="py-2">
+                                <a href="{{ route('tickets.show', $ticket) }}" class="font-medium text-brand-text hover:underline">#{{ $ticket->id }} {{ $ticket->title }}</a>
+                                <div class="mt-1 flex flex-wrap items-center gap-2">
+                                    @include('tickets._badges')
+                                    <span class="text-muted">{{ $ticket->customer->name }}</span>
+                                </div>
+                            </li>
+                        @empty
+                            <li class="py-6 text-center text-muted">No active tickets.</li>
+                        @endforelse
+                    </ul>
+                </section>
+
+                {{-- Recent interactions --}}
+                <section class="card p-6">
+                    <div class="flex items-baseline justify-between">
+                        <h2 class="font-semibold text-ink">Recent interactions</h2>
+                        <a href="{{ route('interactions.index') }}" class="link text-sm">See all</a>
+                    </div>
+                    <ul class="mt-3 divide-y divide-line text-sm">
+                        @forelse ($recent as $interaction)
+                            <li class="py-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $interaction->type->badgeClasses() }}">{{ $interaction->type->label() }}</span>
+                                    <a href="{{ route('customers.show', $interaction->customer) }}" class="font-medium text-brand-text hover:underline">{{ $interaction->customer->name }}</a>
+                                </div>
+                                <p class="mt-1 text-muted">{{ Str::limit($interaction->notes, 70) }}</p>
+                                <p class="text-xs text-muted">{{ $interaction->occurred_at->diffForHumans() }} · {{ $interaction->user?->name ?? 'former staff' }}</p>
+                            </li>
+                        @empty
+                            <li class="py-6 text-center text-muted">No interactions yet.</li>
+                        @endforelse
+                    </ul>
+                </section>
+            </div>
+
+            {{-- Charts, below the to-do lists: what needs doing today comes first, the trends after.
+                 Filled in by resources/js/dashboard.js after the page loads. --}}
             <section data-dashboard-charts data-url="{{ route('dashboard.charts') }}" class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <p data-chart-status class="lg:col-span-3 text-sm text-muted" role="status">Loading charts…</p>
 
@@ -74,71 +141,6 @@
                 </figure>
             </section>
 
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                {{-- Follow-ups due --}}
-                <section class="card p-6">
-                    <div class="flex items-baseline justify-between">
-                        <h2 class="font-semibold text-ink">{{ $followUpsScope === 'mine' ? 'My follow-ups due' : 'Follow-ups due' }}</h2>
-                        <a href="{{ route('interactions.index', ['follow_up' => 'due']) }}" class="text-sm text-brand-text hover:underline">All</a>
-                    </div>
-                    <ul class="mt-3 divide-y divide-line text-sm">
-                        @forelse ($followUps as $interaction)
-                            <li class="py-2">
-                                <a href="{{ route('customers.show', $interaction->customer) }}" class="font-medium text-brand-text hover:underline">{{ $interaction->customer->name }}</a>
-                                <div class="mt-1 flex flex-wrap items-center gap-2">
-                                    @include('interactions._follow-up')
-                                </div>
-                                <p class="mt-1 text-muted">{{ Str::limit($interaction->notes, 70) }}</p>
-                            </li>
-                        @empty
-                            <li class="py-6 text-center text-muted">Nothing due. Nice.</li>
-                        @endforelse
-                    </ul>
-                </section>
-
-                {{-- Active tickets --}}
-                <section class="card p-6">
-                    <div class="flex items-baseline justify-between">
-                        <h2 class="font-semibold text-ink">{{ $ticketsScope === 'mine' ? 'My active tickets' : 'Most urgent tickets' }}</h2>
-                        <a href="{{ route('tickets.index', $ticketsScope === 'mine' ? ['assigned' => auth()->id()] : []) }}" class="text-sm text-brand-text hover:underline">All</a>
-                    </div>
-                    <ul class="mt-3 divide-y divide-line text-sm">
-                        @forelse ($tickets as $ticket)
-                            <li class="py-2">
-                                <a href="{{ route('tickets.show', $ticket) }}" class="font-medium text-brand-text hover:underline">#{{ $ticket->id }} {{ $ticket->title }}</a>
-                                <div class="mt-1 flex flex-wrap items-center gap-2">
-                                    @include('tickets._badges')
-                                    <span class="text-muted">{{ $ticket->customer->name }}</span>
-                                </div>
-                            </li>
-                        @empty
-                            <li class="py-6 text-center text-muted">No active tickets.</li>
-                        @endforelse
-                    </ul>
-                </section>
-
-                {{-- Recent interactions --}}
-                <section class="card p-6">
-                    <div class="flex items-baseline justify-between">
-                        <h2 class="font-semibold text-ink">Recent interactions</h2>
-                        <a href="{{ route('interactions.index') }}" class="text-sm text-brand-text hover:underline">All</a>
-                    </div>
-                    <ul class="mt-3 divide-y divide-line text-sm">
-                        @forelse ($recent as $interaction)
-                            <li class="py-2">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $interaction->type->badgeClasses() }}">{{ $interaction->type->label() }}</span>
-                                    <a href="{{ route('customers.show', $interaction->customer) }}" class="font-medium text-brand-text hover:underline">{{ $interaction->customer->name }}</a>
-                                </div>
-                                <p class="mt-1 text-muted">{{ Str::limit($interaction->notes, 70) }}</p>
-                                <p class="text-xs text-muted">{{ $interaction->occurred_at->diffForHumans() }} · {{ $interaction->user?->name ?? 'former staff' }}</p>
-                            </li>
-                        @empty
-                            <li class="py-6 text-center text-muted">No interactions yet.</li>
-                        @endforelse
-                    </ul>
-                </section>
-            </div>
         </div>
     </div>
 </x-app-layout>

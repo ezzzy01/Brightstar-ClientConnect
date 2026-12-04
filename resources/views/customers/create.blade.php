@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="title">Add customer</x-slot>
     <x-slot name="header">
-        <x-page-header :crumbs="[['Customers', route('customers.index')]]" heading="Add customer" />
+        <x-page-header :back="route('customers.index')" heading="Add customer" />
     </x-slot>
 
     <div class="py-8">

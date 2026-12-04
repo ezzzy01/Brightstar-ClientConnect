@@ -20,21 +20,26 @@
                    class="chip {{ ($filters['follow_up'] ?? null) === 'pending' ? 'chip-active' : '' }}">All open follow-ups</a>
             </div>
 
-            <form method="GET" action="{{ route('interactions.index') }}" class="flex flex-wrap gap-2">
+            {{-- Names above the boxes; choosing a type applies it at once (data-auto-submit, resources/js/app.js). --}}
+            <form method="GET" action="{{ route('interactions.index') }}" data-auto-submit class="flex flex-wrap items-end gap-3">
                 @if (! empty($filters['follow_up']))
                     <input type="hidden" name="follow_up" value="{{ $filters['follow_up'] }}">
                 @endif
-                <label for="customer" class="sr-only">Customer name</label>
-                <input id="customer" name="customer" type="search" value="{{ $filters['customer'] ?? '' }}" placeholder="Customer name"
-                       class="flex-1 min-w-[14rem] field">
-                <label for="type" class="sr-only">Type</label>
-                <select id="type" name="type" class="field">
-                    <option value="">All types</option>
-                    @foreach ($types as $type)
-                        <option value="{{ $type->value }}" @selected(($filters['type'] ?? null) === $type->value)>{{ $type->label() }}</option>
-                    @endforeach
-                </select>
-                <x-primary-button>Filter</x-primary-button>
+                <div class="flex-1 min-w-[14rem]">
+                    <label for="customer" class="block text-sm font-medium text-muted">Customer name</label>
+                    <input id="customer" name="customer" type="search" value="{{ $filters['customer'] ?? '' }}" placeholder="Type a name"
+                           class="mt-1 w-full field">
+                </div>
+                <div>
+                    <label for="type" class="block text-sm font-medium text-muted">Type</label>
+                    <select id="type" name="type" class="mt-1 field">
+                        <option value="">All types</option>
+                        @foreach ($types as $type)
+                            <option value="{{ $type->value }}" @selected(($filters['type'] ?? null) === $type->value)>{{ $type->label() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <x-primary-button>Search</x-primary-button>
             </form>
 
             <div class="card overflow-x-auto">

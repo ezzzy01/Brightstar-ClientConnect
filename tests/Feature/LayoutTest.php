@@ -126,7 +126,7 @@ class LayoutTest extends TestCase
         Interaction::factory()->count(2)->for($customer)->create();
         Ticket::factory()->for($customer)->create();
 
-        $html = $this->actingAs(User::factory()->role(Role::Admin)->create())->get(route('customers.show', $customer))->getContent();
+        $html = $this->actingAs(User::factory()->role(Role::Admin)->create())->get(route('customers.edit', $customer))->getContent();
         $page = HTMLDocument::createFromString($html, LIBXML_NOERROR);
 
         // Plain attribute text that Blade escapes like any other: the apostrophe arrives intact, no addslashes().

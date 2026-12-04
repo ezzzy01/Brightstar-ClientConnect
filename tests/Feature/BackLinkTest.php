@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** "← Back to …" on the customer and ticket pages (app/View/Components/BackLink.php). */
+/** The "← Back to …" button on pages inside another (app/View/Components/BackLink.php). */
 class BackLinkTest extends TestCase
 {
     use RefreshDatabase;
@@ -62,7 +62,7 @@ class BackLinkTest extends TestCase
 
         foreach ($froms as $from) {
             $this->actingAs($user)->withHeaders(['referer' => $from])->get(route('customers.show', $customer))
-                ->assertSee('aria-label="Back to customers"', false)
+                ->assertSee('Back to customers</a>', false)
                 ->assertSee('href="'.route('customers.index').'"', false);
         }
     }
@@ -76,14 +76,14 @@ class BackLinkTest extends TestCase
         $this->actingAs($interaction->user)
             ->withHeader('referer', $customerPage)
             ->get(route('interactions.edit', $interaction))
-            ->assertSee('aria-label="Back to customer"', false)
+            ->assertSee('Back to customer</a>', false)
             ->assertSee('href="'.$customerPage.'"', false);
 
         // Opened from the interaction log: back there.
         $this->actingAs($interaction->user)
             ->withHeader('referer', route('interactions.index'))
             ->get(route('interactions.edit', $interaction))
-            ->assertSee('aria-label="Back to interactions"', false);
+            ->assertSee('Back to interactions</a>', false);
     }
 
     public function test_a_filtered_customer_list_still_gets_a_link(): void

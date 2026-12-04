@@ -28,33 +28,43 @@
                 @endforeach
             </div>
 
-            <form method="GET" action="{{ route('tickets.index') }}" class="flex flex-wrap gap-2">
+            {{-- Every box has its name above it, in words, and choosing in a list applies it at once
+                 (data-auto-submit, resources/js/app.js); the button is for the typed search. --}}
+            <form method="GET" action="{{ route('tickets.index') }}" data-auto-submit class="flex flex-wrap items-end gap-3">
                 <input type="hidden" name="status" value="{{ $filters['status'] }}">
-                <label for="q" class="sr-only">Search</label>
-                <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" placeholder="Title or customer name" class="flex-1 min-w-[14rem] {{ $field }}">
-                <label for="priority" class="sr-only">Priority</label>
-                <select id="priority" name="priority" class="{{ $field }}">
-                    <option value="">Any priority</option>
-                    @foreach (\App\Enums\TicketPriority::cases() as $p)
-                        <option value="{{ $p->value }}" @selected(($filters['priority'] ?? null) === $p->value)>{{ $p->label() }}</option>
-                    @endforeach
-                </select>
-                <label for="assigned" class="sr-only">Assigned to</label>
-                <select id="assigned" name="assigned" class="{{ $field }}">
-                    <option value="">Anyone</option>
-                    <option value="{{ auth()->id() }}" @selected(($filters['assigned'] ?? null) == auth()->id())>Assigned to me</option>
-                    <option value="unassigned" @selected(($filters['assigned'] ?? null) === 'unassigned')>Unassigned</option>
-                    @foreach ($staff->where('id', '!=', auth()->id()) as $member)
-                        <option value="{{ $member->id }}" @selected(($filters['assigned'] ?? null) == $member->id)>{{ $member->name }}</option>
-                    @endforeach
-                </select>
-                <label for="sort" class="sr-only">Sort</label>
-                <select id="sort" name="sort" class="{{ $field }}">
-                    <option value="priority" @selected($sort === 'priority')>Priority</option>
-                    <option value="newest" @selected($sort === 'newest')>Newest</option>
-                    <option value="oldest" @selected($sort === 'oldest')>Oldest</option>
-                </select>
-                <x-primary-button>Filter</x-primary-button>
+                <div class="flex-1 min-w-[14rem]">
+                    <label for="q" class="block text-sm font-medium text-muted">Search</label>
+                    <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" placeholder="Title or customer name" class="mt-1 w-full {{ $field }}">
+                </div>
+                <div>
+                    <label for="priority" class="block text-sm font-medium text-muted">Priority</label>
+                    <select id="priority" name="priority" class="mt-1 {{ $field }}">
+                        <option value="">Any priority</option>
+                        @foreach (\App\Enums\TicketPriority::cases() as $p)
+                            <option value="{{ $p->value }}" @selected(($filters['priority'] ?? null) === $p->value)>{{ $p->label() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="assigned" class="block text-sm font-medium text-muted">Assigned to</label>
+                    <select id="assigned" name="assigned" class="mt-1 {{ $field }}">
+                        <option value="">Anyone</option>
+                        <option value="{{ auth()->id() }}" @selected(($filters['assigned'] ?? null) == auth()->id())>Assigned to me</option>
+                        <option value="unassigned" @selected(($filters['assigned'] ?? null) === 'unassigned')>Unassigned</option>
+                        @foreach ($staff->where('id', '!=', auth()->id()) as $member)
+                            <option value="{{ $member->id }}" @selected(($filters['assigned'] ?? null) == $member->id)>{{ $member->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="sort" class="block text-sm font-medium text-muted">Show first</label>
+                    <select id="sort" name="sort" class="mt-1 {{ $field }}">
+                        <option value="priority" @selected($sort === 'priority')>Most urgent</option>
+                        <option value="newest" @selected($sort === 'newest')>Newest</option>
+                        <option value="oldest" @selected($sort === 'oldest')>Oldest</option>
+                    </select>
+                </div>
+                <x-primary-button>Search</x-primary-button>
             </form>
 
             <div class="card overflow-x-auto">

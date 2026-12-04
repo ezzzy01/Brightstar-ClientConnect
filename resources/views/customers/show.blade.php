@@ -4,13 +4,8 @@
         @php
             $interactions = $customer->interactions->count();
             $tickets = $customer->tickets->count();
-            // Deleting a customer deletes their interactions and tickets too (cascade in the database), so say so.
-            $alsoDeleted = collect([
-                $interactions ? $interactions.' '.Str::plural('interaction', $interactions) : null,
-                $tickets ? $tickets.' '.Str::plural('ticket', $tickets) : null,
-            ])->filter()->join(' and ');
         @endphp
-        <x-page-header :crumbs="[['Customers', route('customers.index')]]" :back="route('customers.index')" :heading="$customer->name">
+        <x-page-header :back="route('customers.index')" :heading="$customer->name">
             <x-slot name="media">
                 {{-- Initials: first letters of the first two words of the name --}}
                 <span class="hidden h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-bold text-brand-text sm:flex" aria-hidden="true">
@@ -24,14 +19,6 @@
                 @endcan
                 @can('update', $customer)
                     <a href="{{ route('customers.edit', $customer) }}" class="btn btn-secondary"><x-icon name="pencil" class="h-4 w-4" />Edit</a>
-                @endcan
-                @can('delete', $customer)
-                    <form method="POST" action="{{ route('customers.destroy', $customer) }}" data-confirm-button="Delete customer"
-                          data-confirm="Delete {{ $customer->name }}?{{ $alsoDeleted ? " Their {$alsoDeleted} will be deleted too." : '' }} This can't be undone.">
-                        @csrf
-                        @method('DELETE')
-                        <x-danger-button><x-icon name="trash" class="h-4 w-4" />Delete</x-danger-button>
-                    </form>
                 @endcan
             </x-slot>
         </x-page-header>
@@ -112,7 +99,7 @@
                                 <span class="text-muted">by {{ $interaction->user?->name ?? 'former staff' }}</span>
                                 @include('interactions._follow-up')
                                 @can('update', $interaction)
-                                    <a href="{{ route('interactions.edit', $interaction) }}" class="text-xs text-muted hover:underline">Edit</a>
+                                    <a href="{{ route('interactions.edit', $interaction) }}" class="link inline-flex items-center gap-1 text-sm"><x-icon name="pencil" class="h-4 w-4" />Edit</a>
                                 @endcan
                             </div>
                             <p class="mt-1 text-sm text-ink whitespace-pre-line">{{ $interaction->notes }}</p>

@@ -9,7 +9,7 @@ use Illuminate\View\Component;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
- * The ← button left of a page title. It goes back to where you came from, so a customer opened from the
+ * The "← Back to …" button above a page title. It goes back to where you came from, so a customer opened from the
  * filtered interaction log returns to that same list; otherwise to the page the breadcrumb leads to.
  * It is always there, in the same place, so you never have to look for it.
  *
@@ -30,6 +30,7 @@ class BackLink extends Component
         'tickets.index' => 'tickets',
         'tickets.show' => 'ticket',
         'search' => 'search results',
+        'reports.index' => 'reports',
         'reports.show' => 'report',
     ];
 

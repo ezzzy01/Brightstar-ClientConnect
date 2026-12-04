@@ -1,4 +1,4 @@
-{{-- Top bar: menu button (below 1280px), search, light / dark switch, account menu.
+{{-- Top bar: menu button (below 1280px), search, account menu (with the light / dark choice inside).
      Sticks to the top while the page scrolls. --}}
 @php($me = auth()->user())
 <div class="sticky top-1 z-20 border-b border-line bg-surface">
@@ -18,15 +18,12 @@
                     <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
                     <input id="global-search" name="q" type="search" value="{{ request()->routeIs('search') ? request()->query('q') : '' }}"
                            placeholder="Search customers, tickets…" autocomplete="off" data-search-shortcut
-                           class="w-full rounded-md border-transparent bg-sunken py-2 pl-9 pr-3 text-sm sm:pr-10 text-ink placeholder:text-faint focus:border-brand focus:bg-surface focus:ring-brand">
-                    <kbd class="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-line-strong bg-surface px-1.5 font-sans text-xs text-faint sm:block" title="Press / to search">/</kbd>
+                           class="w-full rounded-md border-transparent bg-sunken py-2 pl-9 pr-3 text-sm text-ink placeholder:text-faint focus:border-brand focus:bg-surface focus:ring-brand">
                 </div>
             </form>
         @endif
 
         <div class="ms-auto flex items-center gap-1">
-            @include('layouts.theme-switch')
-
             @php($initials = collect(explode(' ', $me->name))->filter()->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->join(''))
             <x-dropdown align="right" width="w-64" content-classes="bg-surface">
                 <x-slot name="trigger">
@@ -50,6 +47,9 @@
                         <x-dropdown-link :href="route('profile.edit')" class="flex items-center gap-2.5">
                             <x-icon name="user" class="h-4 w-4 text-muted" />Profile
                         </x-dropdown-link>
+                    </div>
+                    @include('layouts.theme-switch')
+                    <div class="border-t border-line py-1">
                         {{-- Logging out changes data, so it's a POST form with a CSRF token, not a link. --}}
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

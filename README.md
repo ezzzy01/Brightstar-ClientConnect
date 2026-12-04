@@ -166,18 +166,24 @@ second once the model is loaded (the first request after loading takes longer).
 ## Design: Brightstar theme and dark mode
 
 The look follows Brightstar's brand: the Inter typeface, blue `#1b75bc`, the red star `#eb2227`, a
-black sidebar, black uppercase buttons and the blue/red stripe along the top. Each person picks
-**Auto** (same as the computer), **Light** or **Dark** in the top bar.
+black sidebar, black buttons and the blue/red stripe along the top. Each person picks
+**Light**, **Dark** or **Same as my computer** under "Screen colours" in the account menu.
 
 ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png)
 
 - **Layout.** A sidebar, with a count beside the links that need attention: your follow-ups due, your
   active tickets, users waiting for approval. It stays on screen from 1280 px wide and slides in from a
-  menu button on smaller screens. The top bar searches customers and tickets together (press `/`);
+  menu button on smaller screens. The top bar searches customers and tickets together;
   admins can also search by a full ID number.
-- **Every page starts the same way** (`<x-page-header>`): a red-star label or a breadcrumb, the page's
-  one heading, and its buttons. Deleting asks first, in the app's own dialog, and says what goes with
-  it: deleting a customer also deletes their interactions and tickets.
+- **Made for people who aren't comfortable with computers.** Every control says what it does in words;
+  nothing relies on knowing browser features; dangerous buttons are out of the way; there's as little on
+  screen at once as the job allows. Every filter box has its name above it, and choosing in a list
+  applies it at once.
+- **Every page starts the same way** (`<x-page-header>`): a red-star label, or on a page inside another a
+  "← Back to …" button, then the page's one heading and its buttons. Back goes to where you came from
+  (the filtered interaction log, say), or else to the parent page. Delete sits at the bottom of the edit
+  page, asks first in the app's own dialog, and says what goes with it: deleting a customer also deletes
+  their interactions and tickets.
 - **Error pages** (403, 404, 419, 429, 500, 503) have their own layout that needs no session or
   database, so they still work for someone signed out or while MySQL is down. A 500 page never shows
   the error itself; that goes to the log.

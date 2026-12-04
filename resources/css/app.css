@@ -87,9 +87,10 @@
 
     /* Buttons, Brightstar style: bold uppercase with a little letter spacing. Primary is black
        (light grey in dark mode, so it still stands out); blue stays for links. */
-    .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50; }
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50; }
     .btn-primary { @apply bg-ink text-page hover:bg-ink/85; }
     .btn-secondary { @apply border border-line-strong bg-surface text-ink hover:border-ink/40 hover:bg-tint; }
+    .btn-sm { @apply px-3 py-1.5; }
     .btn-danger { @apply bg-bad text-white hover:opacity-90 dark:text-page; }
     /* Square icon buttons (top bar). 40 x 40 px: comfortably over the 24 px minimum target size. */
     .icon-btn { @apply inline-flex h-10 w-10 items-center justify-center rounded-md text-muted transition hover:bg-tint hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand; }
@@ -102,12 +103,8 @@
     .table-head { @apply bg-sunken text-left text-xs font-semibold uppercase tracking-wide text-muted; }
     /* Small section label with the red Brightstar star in front. */
     .eyebrow { @apply inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted; }
-    .eyebrow::before, .crumbs::before { content: ""; flex: none; width: 0.7rem; height: 0.7rem; background: rgb(var(--star));
+    .eyebrow::before { content: ""; flex: none; width: 0.7rem; height: 0.7rem; background: rgb(var(--star));
         clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
-    /* Breadcrumb above the heading of a page inside a section: ★ Customers / Siti Aminah (components/page-header). */
-    .crumbs { @apply flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-muted; }
-    .crumbs li + li::before { content: "/"; @apply me-2 text-faint; }
-    .crumbs a { @apply rounded-sm underline-offset-4 hover:text-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand; }
 
     /* Table rows light up under the mouse. */
     .card tbody tr { @apply transition-colors; }

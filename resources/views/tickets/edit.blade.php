@@ -1,7 +1,9 @@
 <x-app-layout>
     <x-slot name="title">Edit ticket #{{ $ticket->id }}</x-slot>
     <x-slot name="header">
-        <x-page-header :crumbs="[['Tickets', route('tickets.index')], ['Ticket #'.$ticket->id, route('tickets.show', $ticket)]]" heading="Edit ticket" />
+        <x-page-header :back="route('tickets.show', $ticket)" heading="Edit ticket">
+            <p class="mt-1 text-muted">#{{ $ticket->id }} {{ $ticket->title }}</p>
+        </x-page-header>
     </x-slot>
     <div class="py-8">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">

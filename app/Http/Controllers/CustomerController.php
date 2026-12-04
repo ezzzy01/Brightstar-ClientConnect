@@ -68,7 +68,8 @@ class CustomerController extends Controller
     /** GET /customers/{customer}/edit  Form filled with current values. */
     public function edit(Customer $customer): View
     {
-        return view('customers.edit', ['customer' => $customer]);
+        // The counts are for the delete warning at the bottom ("their 3 interactions will be deleted too").
+        return view('customers.edit', ['customer' => $customer->loadCount(['interactions', 'tickets'])]);
     }
 
     /** PUT /customers/{customer}  Save changes. */

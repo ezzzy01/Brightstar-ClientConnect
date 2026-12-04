@@ -27,6 +27,16 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
+// Filter forms with data-auto-submit (the ticket, interaction and customer lists): choosing in a list
+// applies it straight away, so nobody is left wondering why nothing changed. Typed searches still
+// use the Search button (or Enter); without JavaScript the button does everything.
+document.addEventListener('change', (event) => {
+    const form = event.target.closest('form[data-auto-submit]');
+    if (form && event.target.tagName === 'SELECT') {
+        form.requestSubmit();
+    }
+});
+
 // Load the chart code only on pages that have charts. import() is itself async:
 // Vite puts dashboard.js + Chart.js in a separate file that other pages never download.
 const charts = document.querySelector('[data-dashboard-charts]');
