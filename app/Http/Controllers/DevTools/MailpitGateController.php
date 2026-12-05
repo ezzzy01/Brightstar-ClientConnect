@@ -20,6 +20,9 @@ class MailpitGateController extends Controller
 {
     private const SESSION_KEY = 'mailpit_gate_user';
 
+    /** Mailpit runs under /mailpit/ (MP_WEBROOT), so the CRM and the inbox can share one address. */
+    public const INBOX = '/mailpit/';
+
     public function check(Request $request): Response
     {
         $this->ensureEnabled();
@@ -62,7 +65,7 @@ class MailpitGateController extends Controller
         $request->session()->regenerate(); // new session id after login (stops session fixation)
         $request->session()->put(self::SESSION_KEY, $data['username']);
 
-        return redirect('/');
+        return redirect(self::INBOX);
     }
 
     public function logout(Request $request)

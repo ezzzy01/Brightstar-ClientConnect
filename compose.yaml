@@ -49,6 +49,8 @@ services:
   mailpit:
     image: axllent/mailpit:v1.34.1   # a fixed version, so every machine runs the same Mailpit
     container_name: clientconnect-mailpit
+    environment:
+      MP_WEBROOT: /mailpit/          # the inbox lives under /mailpit/ (see docker/mailpit-gate/Caddyfile)
     # No port of its own: the inbox page is only reachable through mailpit-gate (sign-in page).
     # Laravel sends emails to mailpit:1025 inside Docker.
 

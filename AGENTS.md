@@ -10,7 +10,8 @@ Everything runs in Docker: don't install PHP, Composer, MySQL or Node on the hos
   the app key, migrates and seeds demo data (`docker/app/start.sh`).
 - Demo logins, password `password`: `admin@`, `support@`, `user@` (Staff) and `new@` (waiting for
   approval), all `@clientconnect.test`.
-- Emails the app sends: Mailpit at http://localhost:8025 (sign in as an admin).
+- Emails the app sends: Mailpit at http://localhost:8025/mailpit/ (login `MAILPIT_USER` / `MAILPIT_PASSWORD`).
+- Sharing a running copy over HTTPS: `compose.public.yaml` (README, "Share it over the internet").
 - Optional AI: Ollama on the host with `qwen3:8b`, `AI_ENABLED=true`, and the `ollama-bridge` Compose
   profile with `OLLAMA_BRIDGE_KEY` set. Without it the app works and the AI buttons say it's off.
 

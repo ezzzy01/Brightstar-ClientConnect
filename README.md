@@ -48,7 +48,7 @@ builds the database and adds demo data. Follow it with `docker compose logs -f a
 | `mysql` | MySQL 8.4 (data kept in a Docker volume) | localhost:3307 |
 | `node` | Vite: builds Tailwind CSS, reloads the page when files change | localhost:5173 |
 | `mailpit` | Catches every email the app sends (password reset, verification, approval) | (behind the gate) |
-| `mailpit-gate` | Sign-in page in front of Mailpit, in the same theme. Login: `MAILPIT_USER` / `MAILPIT_PASSWORD` from `.env`; sign out at `/_gate/logout` | http://localhost:8025 |
+| `mailpit-gate` | Sign-in page in front of Mailpit, in the same theme. Login: `MAILPIT_USER` / `MAILPIT_PASSWORD` from `.env`; sign out at `/_gate/logout` | http://localhost:8025/mailpit/ |
 | `ollama-bridge` | Optional, Linux only: lets the app reach a local Ollama ([details](#ai-helpers-local-model-optional)) | 172.17.0.1:11434 |
 
 ### Demo accounts
@@ -65,6 +65,26 @@ All use the password **`password`**.
 The demo data is 60 customers, about 150 interactions and 40 tickets, generated with Malaysian names,
 MyKad-style ID numbers and +60 phone numbers. None of it is real.
 Start again from fresh demo data with `docker compose exec app php artisan migrate:fresh --seed`.
+
+### Share it over the internet (optional)
+
+To let someone try the app from their own computer, run it in "public" mode and put any HTTPS proxy
+in front of port 8088. One address then serves the CRM at `/` and the Mailpit inbox at `/mailpit/`
+(still behind its own sign-in), so sign-up and password-reset emails can be read too.
+
+```bash
+docker compose stop node && rm -f public/hot                   # stop the Vite dev server
+docker compose run --rm --no-deps node npm run build           # CSS/JS as built files
+docker compose -f compose.yaml -f compose.public.yaml up -d    # debug off, restarts after a reboot
+tailscale funnel --bg --https=10000 http://127.0.0.1:8088      # e.g. Tailscale Funnel
+```
+
+`compose.public.yaml` turns off detailed error pages (`APP_DEBUG=false`), starts the containers
+again after a restart and leaves out the Vite dev server, which only this computer can reach.
+Laravel trusts the `X-Forwarded-*` headers only from the Docker network (`bootstrap/app.php`), so
+links and forms use `https`. The demo accounts above work for anyone who has the address: share it
+only with people you'd give them to, and reset the data afterwards. Back to coding:
+`docker compose up -d` (starts the dev server again); stop sharing with `tailscale funnel --https=10000 off`.
 
 ## Features
 

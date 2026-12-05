@@ -19,6 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'approved' => EnsureUserIsApproved::class,
         ]);
 
+        // Requests that reach the app through the mailpit-gate proxy (Docker network) carry the
+        // visitor's real address and https in X-Forwarded-* headers. Trust them only from there.
+        $middleware->trustProxies(at: ['172.16.0.0/12']);
+
         // Every response (pages, JSON, downloads, error pages) gets the browser security headers.
         $middleware->append(SecurityHeaders::class);
     })

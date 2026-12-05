@@ -26,7 +26,7 @@ class MailpitGateTest extends TestCase
 
     public function test_right_login_lets_requests_through_until_logout(): void
     {
-        $this->post('/_gate/login', ['username' => 'admin', 'password' => 'secret-pass'])->assertRedirect('/');
+        $this->post('/_gate/login', ['username' => 'admin', 'password' => 'secret-pass'])->assertRedirect('/mailpit/');
         $this->get('/_gate/check')->assertNoContent();
 
         $this->get('/_gate/logout')->assertRedirect('/_gate/login');

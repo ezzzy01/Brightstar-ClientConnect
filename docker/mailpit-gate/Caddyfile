@@ -1,26 +1,52 @@
-# Sign-in page in front of the Mailpit inbox (http://localhost:8025).
-# /_gate/* (the sign-in page) is served by ClientConnect. Everything else is first checked
-# with ClientConnect (forward_auth): signed in -> Mailpit; not signed in -> redirect to /_gate/login.
+# Caddy in front of Mailpit, and (optionally) the one public address for the whole demo.
+#
+#   :8025  Mailpit inbox for this PC (http://localhost:8025/mailpit/), behind a sign-in page.
+#   :8088  Public entry (compose.public.yaml publishes it): ClientConnect at /, the inbox at
+#          /mailpit/, so one HTTPS address (e.g. Tailscale Funnel) shares both.
+#
+# /_gate/* (the sign-in page) is served by ClientConnect. The inbox is first checked with
+# ClientConnect (forward_auth): signed in -> Mailpit; not signed in -> redirect to /_gate/login.
 {
 	admin off
 	auto_https off
 }
 
+(inbox) {
+	handle /mailpit* {
+		forward_auth app:8000 {
+			uri /_gate/check
+		}
+		reverse_proxy mailpit:8025
+	}
+}
+
 :8025 {
+	redir / /mailpit/
+	import inbox
+
 	handle /_gate/* {
 		reverse_proxy app:8000
 	}
 
 	# Public brand files for the sign-in page (logo, favicon): nothing private, no sign-in needed.
-	@brand path /img/brand/* /favicon.svg
+	@brand path /img/brand/* /favicon.svg /build/*
 	handle @brand {
 		reverse_proxy app:8000
 	}
 
 	handle {
-		forward_auth app:8000 {
-			uri /_gate/check
+		respond "Not found" 404
+	}
+}
+
+:8088 {
+	import inbox
+
+	# Everything else is the CRM. This port only ever sits behind an HTTPS proxy, so tell
+	# Laravel the visitor used https (it builds links and form addresses from this).
+	handle {
+		reverse_proxy app:8000 {
+			header_up X-Forwarded-Proto https
 		}
-		reverse_proxy mailpit:8025
 	}
 }

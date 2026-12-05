@@ -1,0 +1,26 @@
+# Optional: share the demo over the internet through ONE https address.
+#
+#   docker compose -f compose.yaml -f compose.public.yaml up -d
+#   tailscale funnel --bg --https=10000 http://127.0.0.1:8088     (or any https proxy to :8088)
+#
+# What changes compared with plain "docker compose up -d":
+#   - CSS/JS come from the built files (npm run build), not the Vite dev server, which only
+#     this PC can reach. The node container is not started (it's in the "dev" profile).
+#   - Error pages never show code or settings (APP_DEBUG=false, set here, not in .env).
+#   - Containers start again after a restart of the computer.
+#   - Port 8088 = ClientConnect at /, Mailpit inbox at /mailpit/ (still behind its sign-in).
+services:
+  app:
+    restart: unless-stopped
+    environment:
+      APP_DEBUG: "false"
+  mysql:
+    restart: unless-stopped
+  mailpit:
+    restart: unless-stopped
+  mailpit-gate:
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8088:8088"
+  node:
+    profiles: ["dev"]
