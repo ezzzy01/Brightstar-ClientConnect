@@ -9,6 +9,11 @@
 {
 	admin off
 	auto_https off
+	# Keep the visitor's address from the proxy in front (Tailscale Funnel connects from this PC,
+	# which Docker shows as a private address), so rate limits count each visitor separately.
+	servers {
+		trusted_proxies static private_ranges
+	}
 }
 
 (inbox) {
@@ -16,6 +21,10 @@
 		forward_auth app:8000 {
 			uri /_gate/check
 		}
+		# Email bodies and attachments share this address with the CRM, so they may never run
+		# scripts or act as this site: the browser treats them as a sandboxed, foreign page.
+		@message path /mailpit/view/* /mailpit/api/v1/message/*/part/*
+		header @message Content-Security-Policy "sandbox"
 		reverse_proxy mailpit:8025
 	}
 }
