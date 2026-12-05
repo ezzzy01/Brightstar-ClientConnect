@@ -25,6 +25,11 @@ docker compose exec app vendor/bin/pint      # Laravel code style
 GitHub Actions runs `pint --test` and the tests on every push (`.github/workflows/tests.yml`).
 The `node` container runs Vite with hot reload; `npm run build` must keep working.
 
+## Documentation
+
+Full reference in `docs/` (architecture, data model, routes, authorization, setup, deployment,
+testing, security, user guide, decisions). Update it when behaviour, setup or permissions change.
+
 ## Where things are
 
 | What | Where |

@@ -17,6 +17,7 @@ customer data to a cloud service.
 ## Contents
 
 - [Quick start](#quick-start)
+- [Full documentation](#full-documentation)
 - [Features](#features)
 - [Who can do what](#who-can-do-what)
 - [AI helpers](#ai-helpers-local-model-optional)
@@ -86,6 +87,25 @@ Laravel trusts the `X-Forwarded-*` headers only from the Docker network (`bootst
 links and forms use `https`. The demo accounts above work for anyone who has the address: share it
 only with people you'd give them to, and reset the data afterwards. Back to coding:
 `docker compose up -d` (starts the dev server again); stop sharing with `tailscale funnel --https=10000 off`.
+
+## Full documentation
+
+This README is the short version. The [`docs/`](docs/README.md) folder is the full engineering
+documentation:
+
+| Document | Contents |
+|---|---|
+| [Overview and requirements](docs/01-overview.md) | Scope, roles, requirements traceability to the brief, glossary |
+| [Architecture](docs/02-architecture.md) | Containers, request lifecycle, back-end layers and patterns, front-end modules |
+| [Data model](docs/03-data-model.md) | Every table and column, indexes, relationships, delete rules, enums, scopes |
+| [Routes and endpoints](docs/04-routes-and-endpoints.md) | Every route with middleware and authorization; JSON endpoint formats and status codes |
+| [Authorization](docs/05-authorization.md) | Permission matrix, policies, gates, ID-number rules, mass assignment |
+| [Setup and configuration](docs/06-setup-and-configuration.md) | Install with or without Docker, all environment variables, AI setup, troubleshooting |
+| [Deployment and operations](docs/07-deployment-and-operations.md) | Public demo mode, backups, logs, production checklist |
+| [Testing and quality](docs/08-testing-and-quality.md) | Test strategy, every suite, CI, code rules, definition of done |
+| [Security](docs/09-security.md) | OWASP-mapped controls, headers, known limits |
+| [User guide](docs/10-user-guide.md) | How staff use each screen, by task |
+| [Design decisions](docs/11-design-decisions.md) | 13 architecture decision records with trade-offs |
 
 ## Features
 
