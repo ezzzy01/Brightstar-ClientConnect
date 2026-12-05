@@ -73,6 +73,7 @@ in front of port 8088. One address then serves the CRM at `/` and the Mailpit in
 (still behind its own sign-in), so sign-up and password-reset emails can be read too.
 
 ```bash
+echo "PUBLIC_HOST=myhost.tailnet.ts.net:10000" >> .env           # the address people will use
 docker compose stop node && rm -f public/hot                   # stop the Vite dev server
 docker compose run --rm --no-deps node npm run build           # CSS/JS as built files
 docker compose -f compose.yaml -f compose.public.yaml up -d    # debug off, restarts after a reboot

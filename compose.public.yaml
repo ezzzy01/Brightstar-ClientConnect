@@ -9,6 +9,7 @@
 #   - Error pages never show code or settings (APP_DEBUG=false, set here, not in .env).
 #   - Containers start again after a restart of the computer.
 #   - Port 8088 = ClientConnect at /, Mailpit inbox at /mailpit/ (still behind its sign-in).
+#   - Links always use PUBLIC_HOST (from .env), whatever Host header a visitor sends.
 services:
   app:
     restart: unless-stopped
@@ -20,6 +21,9 @@ services:
     restart: unless-stopped
   mailpit-gate:
     restart: unless-stopped
+    environment:
+      # The address people use, e.g. myhost.tailnet.ts.net:10000 (in .env). Links in emails use it.
+      PUBLIC_HOST: ${PUBLIC_HOST:?Set PUBLIC_HOST in .env, e.g. myhost.tailnet.ts.net:10000}
     ports:
       - "127.0.0.1:8088:8088"
   node:
