@@ -48,7 +48,9 @@ php artisan serve
 
 ## 6.4 Environment variables
 
-Set in `.env` (copied from `.env.example`). `.env` is never committed.
+Set in `.env` (copied from `.env.example`). `.env` is never committed. After changing `.env`, restart the app
+(`docker compose restart app`): the server runs with `--no-reload` so that Docker settings such as
+`APP_DEBUG=false` in public mode reach it.
 
 | Variable | Default (`.env.example`) | Purpose |
 |---|---|---|
@@ -57,7 +59,7 @@ Set in `.env` (copied from `.env.example`). `.env` is never committed.
 | `APP_KEY` | empty | Encryption key; generated on first start |
 | `APP_DEBUG` | `true` | Detailed error pages; **must be false when shared** (public mode sets it) |
 | `APP_TIMEZONE` | `Asia/Kuala_Lumpur` | Dates shown and stored |
-| `APP_URL` | `http://localhost:8000` | Base URL for console-generated links |
+| `APP_URL` | `http://localhost:8000` | Base URL for console-generated links and the header link in emails. Public mode sets it to `https://PUBLIC_HOST` |
 | `APP_FAKER_LOCALE` | `ms_MY` | Malaysian names and numbers in seed data |
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT` | `mysql`, `mysql`, `3306` | Inside Docker the host is the `mysql` service |
 | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | `clientconnect`, `clientconnect`, `secret` | Also used by the MySQL container on first start |

@@ -18,4 +18,7 @@ if [ "$(php artisan tinker --execute 'echo App\Models\User::count();' 2>/dev/nul
     php artisan db:seed --force
 fi
 
-exec php artisan serve --host=0.0.0.0 --port=8000
+# --no-reload: without it, "artisan serve" drops the container's environment (so APP_DEBUG=false
+# and APP_URL from compose.public.yaml would be ignored) and runs one worker only, ignoring
+# PHP_CLI_SERVER_WORKERS. The cost: after editing .env, restart the app (docker compose restart app).
+exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload
