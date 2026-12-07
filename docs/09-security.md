@@ -28,6 +28,8 @@
 | Clickjacking | `X-Frame-Options: DENY` | `SecurityHeaders` |
 | Denial of wallet / resources | AI limited to 10 requests per minute per user; PDF limited to 500 rows | `AppServiceProvider`, `ReportController` |
 | Host header poisoning (public mode) | Caddy sends a fixed `Host` (`PUBLIC_HOST`) upstream | `docker/mailpit-gate/Caddyfile` |
+| Debug pages in public mode | `APP_DEBUG=false` set in `compose.public.yaml`; `artisan serve --no-reload` so the setting reaches the running server | `compose.public.yaml`, `docker/app/start.sh` |
+| Demo data left changed or abused | Nightly reset at 03:00 (database reseeded, Mailpit emptied) | 7.2 |
 | Spoofed client IP (public mode) | Only `X-Forwarded-For` / `-Proto` trusted, only from the Docker network | `bootstrap/app.php` |
 
 ## 9.3 Response headers

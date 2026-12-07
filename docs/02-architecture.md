@@ -15,7 +15,7 @@ and form submission before any JavaScript runs, except the charts and AI buttons
 | `mysql` | `mysql:8.4` | Data, sessions, cache; named volume `mysql-data` | `127.0.0.1:3307` |
 | `node` | `node:22-alpine` | Vite dev server (hot reload); not used in public mode | `127.0.0.1:5173` |
 | `mailpit` | `axllent/mailpit:v1.34.1` | Catches outgoing mail (SMTP `mailpit:1025`), web UI under `/mailpit/` | none |
-| `mailpit-gate` | `caddy:2` | Sign-in in front of Mailpit; public entry on 8088 in public mode | `127.0.0.1:8025`, `127.0.0.1:8088` |
+| `mailpit-gate` | `caddy:2` | Sign-in in front of Mailpit; public entry on 8088 in public mode; compression and caching of built files | `127.0.0.1:8025`, `127.0.0.1:8088` |
 | `ollama-bridge` | `caddy:2`, profile `ollama-bridge` | Lets the app reach Ollama on a Linux host; only `POST /api/chat` with a key | `172.17.0.1:11434` |
 
 All host ports bind to `127.0.0.1`, so nothing is reachable from the local network unless a proxy
